@@ -1968,6 +1968,32 @@ player is one host among others and a browser host can stand beside it:
   its `PackageValidationBaselineVersion` is set as the others' are.
 - The README and NUGET.md list it, and show `SdlHost` running the engine.
 
+## The browser
+
+Distaff plays in a browser page, as Daventry does: `Distaff.Host.Browser`, Daventry's browser host
+taken over, and `Distaff.Web`, the page around it, published to GitHub Pages with each release
+tag (`.github/workflows/pages.yml`). It is for the Loom releases kept on the Internet Archive, one
+zip each: a player downloads one and picks it in the page.
+
+- The host: Distaff's frames of colours on a canvas (at 4:3 for a 16:10 frame, Ctrl+Alt+A to
+  switch, as in the window), Web Audio pulled every animation frame, the keys and the mouse with
+  its wheel, the game's own cursor, saves in local storage, and games kept in IndexedDB. The
+  engine's own title ("Distaff - Loom") is the page's.
+- Zips: a zip picked alone is the game's folder; among other files, a folder of its name. The page
+  reads its central directory and takes each file out with the browser's `DecompressionStream`, so
+  a 233 MB zip never sits whole in .NET's memory. The MT-32's ROMs may be picked as the zip that
+  holds them, and the page finds the pair by their contents.
+- The page finds the release with `Loom.Open`, a folder or two down, and plays the CD tracks
+  beside it (`CdTrackFiles.In(game.Files)`). The EGA's sound card is chosen in the page; the FM
+  Towns asks for its level in ScummVM's dialog.
+- New public API in a new package, `Distaff.Host.Browser`, documented in full; 27 tests of what
+  needs no browser (`tests/Distaff.Host.Browser.Tests`).
+- Checked in headless Chrome (`tools/BrowserSmoke`, Daventry's, taken over and muted): all three
+  releases from their zips, both FM Towns sets. Interpreted, all but the MT-32 keep up; it puts
+  out 48 seconds of music in 60. Ahead of time every release keeps up, at 1.3 to 1.5 ms a tick.
+  The page is therefore published ahead of time, which needs the `wasm-tools` workload.
+- Also: a favicon, Distaff's icon; `Directory.Packages.props` lost the comment NVorbis left.
+
 ## What is left
 
 Everything still open, one item a line, kept up to date as items are done. The sections above

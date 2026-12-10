@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <!-- every public member is documented: a missing comment fails the build -->
+    <NoWarn>$(NoWarn.Replace('CS1591', ''))</NoWarn>
+    <!-- the component's generated BuildRenderTree is written without nullable annotations -->
+    <NoWarn>$(NoWarn);RS0041</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Browser host for Distaff's Loom engine: a canvas, Web Audio, keyboard and mouse, saved games in local storage, and game folders and zips read in the page, as a Blazor component.</Description>
+    <!-- a new package: there is no published release to validate it against until 1.1.0 is out -->
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <InternalsVisibleTo Include="Distaff.Host.Browser.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Distaff.Scumm\Distaff.Scumm.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

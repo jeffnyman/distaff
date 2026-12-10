@@ -1,0 +1,149 @@
+#nullable enable
+Distaff.Host.Browser.BrowserGameLibrary
+Distaff.Host.Browser.BrowserGameLibrary.DeleteAsync(Distaff.Host.Browser.LibraryGame! game) -> System.Threading.Tasks.Task!
+Distaff.Host.Browser.BrowserGameLibrary.DeleteKeptFileAsync(string! key) -> System.Threading.Tasks.Task!
+Distaff.Host.Browser.BrowserGameLibrary.GetKeptFileAsync(string! key) -> System.Threading.Tasks.Task<Distaff.Host.Browser.KeptFile?>!
+Distaff.Host.Browser.BrowserGameLibrary.GetStorageInfoAsync() -> System.Threading.Tasks.Task<Distaff.Host.Browser.StorageInfo!>!
+Distaff.Host.Browser.BrowserGameLibrary.KeepAsync(Distaff.Host.Browser.LibraryGame! game) -> System.Threading.Tasks.Task!
+Distaff.Host.Browser.BrowserGameLibrary.KeepBytesAsync(string! key, string! name, byte[]! bytes) -> System.Threading.Tasks.Task!
+Distaff.Host.Browser.BrowserGameLibrary.KeepFileAsync(string! key, string! inputId) -> System.Threading.Tasks.Task<Distaff.Host.Browser.KeptFile?>!
+Distaff.Host.Browser.BrowserGameLibrary.ListAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Distaff.Host.Browser.LibraryGame!>!>!
+Distaff.Host.Browser.BrowserGameLibrary.OpenAsync(Distaff.Host.Browser.LibraryGame! game, System.IProgress<string!>? progress = null) -> System.Threading.Tasks.Task<Distaff.Scumm.Storage.MemoryGameContainer!>!
+Distaff.Host.Browser.BrowserGameLibrary.ReadKeptFileAsync(string! key) -> System.Threading.Tasks.Task<byte[]?>!
+Distaff.Host.Browser.BrowserGameLibrary.ReadPickedAsync(string! inputId, System.IProgress<string!>? progress = null) -> System.Threading.Tasks.Task<(Distaff.Scumm.Storage.MemoryGameContainer! Tree, string! Folder)>!
+Distaff.Host.Browser.BrowserGameLibrary.RequestPersistenceAsync() -> System.Threading.Tasks.Task<bool>!
+Distaff.Host.Browser.BrowserGameLibrary.UpdateAsync(Distaff.Host.Browser.LibraryGame! game) -> System.Threading.Tasks.Task!
+Distaff.Host.Browser.BrowserHost
+Distaff.Host.Browser.BrowserHost.Dispose() -> void
+Distaff.Host.Browser.BrowserHost.Engine.get -> Distaff.Scumm.Hosting.Engine?
+Distaff.Host.Browser.BrowserHost.Log.get -> Distaff.Scumm.Hosting.ILog!
+Distaff.Host.Browser.BrowserHost.Run(Distaff.Scumm.Hosting.Engine! engine) -> void
+Distaff.Host.Browser.BrowserHost.Saves.get -> Distaff.Scumm.Storage.ISaveStore!
+Distaff.Host.Browser.BrowserHost.Stop() -> void
+Distaff.Host.Browser.BrowserHost.Stopped -> System.Action<System.Exception?>?
+Distaff.Host.Browser.BrowserHost.Ticks.get -> long
+Distaff.Host.Browser.BrowserHostOptions
+Distaff.Host.Browser.BrowserHostOptions.AspectRatioCorrection.get -> bool
+Distaff.Host.Browser.BrowserHostOptions.AspectRatioCorrection.init -> void
+Distaff.Host.Browser.BrowserHostOptions.BrowserHostOptions() -> void
+Distaff.Host.Browser.BrowserHostOptions.Log.get -> Distaff.Scumm.Hosting.ILog!
+Distaff.Host.Browser.BrowserHostOptions.Log.init -> void
+Distaff.Host.Browser.BrowserHostOptions.ModuleUrl.get -> string?
+Distaff.Host.Browser.BrowserHostOptions.ModuleUrl.init -> void
+Distaff.Host.Browser.BrowserHostOptions.PageTitle.get -> string?
+Distaff.Host.Browser.BrowserHostOptions.PageTitle.init -> void
+Distaff.Host.Browser.BrowserHostOptions.SampleRate.get -> int
+Distaff.Host.Browser.BrowserHostOptions.SampleRate.init -> void
+Distaff.Host.Browser.BrowserHostOptions.Saves.get -> Distaff.Scumm.Storage.ISaveStore?
+Distaff.Host.Browser.BrowserHostOptions.Saves.init -> void
+Distaff.Host.Browser.BrowserHostOptions.Volume.get -> int
+Distaff.Host.Browser.BrowserHostOptions.Volume.init -> void
+Distaff.Host.Browser.BrowserPage
+Distaff.Host.Browser.DistaffPlayer
+Distaff.Host.Browser.DistaffPlayer.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+Distaff.Host.Browser.DistaffPlayer.AdditionalAttributes.set -> void
+Distaff.Host.Browser.DistaffPlayer.AspectRatioCorrection.get -> bool
+Distaff.Host.Browser.DistaffPlayer.AspectRatioCorrection.set -> void
+Distaff.Host.Browser.DistaffPlayer.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Distaff.Host.Browser.DistaffPlayer.DistaffPlayer() -> void
+Distaff.Host.Browser.DistaffPlayer.Host.get -> Distaff.Host.Browser.BrowserHost?
+Distaff.Host.Browser.DistaffPlayer.IsPlaying.get -> bool
+Distaff.Host.Browser.DistaffPlayer.Log.get -> Distaff.Scumm.Hosting.ILog?
+Distaff.Host.Browser.DistaffPlayer.Log.set -> void
+Distaff.Host.Browser.DistaffPlayer.OnStopped.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception?>
+Distaff.Host.Browser.DistaffPlayer.OnStopped.set -> void
+Distaff.Host.Browser.DistaffPlayer.PlayAsync(Distaff.Scumm.Loom! game, System.Action<Distaff.Scumm.ScummEngine!>? configure = null) -> System.Threading.Tasks.Task!
+Distaff.Host.Browser.DistaffPlayer.Stop() -> void
+Distaff.Host.Browser.DistaffPlayer.Volume.get -> int
+Distaff.Host.Browser.DistaffPlayer.Volume.set -> void
+Distaff.Host.Browser.IBrowserStorage
+Distaff.Host.Browser.IBrowserStorage.Get(string! key) -> string?
+Distaff.Host.Browser.IBrowserStorage.Keys(string! prefix) -> System.Collections.Generic.IEnumerable<string!>!
+Distaff.Host.Browser.IBrowserStorage.Remove(string! key) -> void
+Distaff.Host.Browser.IBrowserStorage.Set(string! key, string! value) -> void
+Distaff.Host.Browser.JsBrowserStorage
+Distaff.Host.Browser.JsBrowserStorage.Get(string! key) -> string?
+Distaff.Host.Browser.JsBrowserStorage.JsBrowserStorage() -> void
+Distaff.Host.Browser.JsBrowserStorage.Keys(string! prefix) -> System.Collections.Generic.IEnumerable<string!>!
+Distaff.Host.Browser.JsBrowserStorage.Remove(string! key) -> void
+Distaff.Host.Browser.JsBrowserStorage.Set(string! key, string! value) -> void
+Distaff.Host.Browser.KeptFile
+Distaff.Host.Browser.KeptFile.<Clone>$() -> Distaff.Host.Browser.KeptFile!
+Distaff.Host.Browser.KeptFile.Deconstruct(out string! Name, out long Size) -> void
+Distaff.Host.Browser.KeptFile.Equals(Distaff.Host.Browser.KeptFile? other) -> bool
+Distaff.Host.Browser.KeptFile.KeptFile(string! Name, long Size) -> void
+Distaff.Host.Browser.KeptFile.Name.get -> string!
+Distaff.Host.Browser.KeptFile.Name.init -> void
+Distaff.Host.Browser.KeptFile.Size.get -> long
+Distaff.Host.Browser.KeptFile.Size.init -> void
+Distaff.Host.Browser.LibraryGame
+Distaff.Host.Browser.LibraryGame.<Clone>$() -> Distaff.Host.Browser.LibraryGame!
+Distaff.Host.Browser.LibraryGame.Added.get -> System.DateTimeOffset
+Distaff.Host.Browser.LibraryGame.Added.init -> void
+Distaff.Host.Browser.LibraryGame.Bytes.get -> long
+Distaff.Host.Browser.LibraryGame.Bytes.init -> void
+Distaff.Host.Browser.LibraryGame.Choose(System.Collections.Generic.IReadOnlyList<Distaff.Scumm.Hosting.DetectedGame!>! detected) -> Distaff.Scumm.Hosting.DetectedGame?
+Distaff.Host.Browser.LibraryGame.Deconstruct(out string! Id, out string! Folder, out string! Title, out string! Variant, out string! EngineId, out string! GameId, out int Files, out long Bytes, out System.DateTimeOffset Added, out System.DateTimeOffset? LastPlayed) -> void
+Distaff.Host.Browser.LibraryGame.EngineId.get -> string!
+Distaff.Host.Browser.LibraryGame.EngineId.init -> void
+Distaff.Host.Browser.LibraryGame.Equals(Distaff.Host.Browser.LibraryGame? other) -> bool
+Distaff.Host.Browser.LibraryGame.Files.get -> int
+Distaff.Host.Browser.LibraryGame.Files.init -> void
+Distaff.Host.Browser.LibraryGame.Folder.get -> string!
+Distaff.Host.Browser.LibraryGame.Folder.init -> void
+Distaff.Host.Browser.LibraryGame.GameId.get -> string!
+Distaff.Host.Browser.LibraryGame.GameId.init -> void
+Distaff.Host.Browser.LibraryGame.Id.get -> string!
+Distaff.Host.Browser.LibraryGame.Id.init -> void
+Distaff.Host.Browser.LibraryGame.LastPlayed.get -> System.DateTimeOffset?
+Distaff.Host.Browser.LibraryGame.LastPlayed.init -> void
+Distaff.Host.Browser.LibraryGame.LibraryGame(string! Id, string! Folder, string! Title, string! Variant, string! EngineId, string! GameId, int Files, long Bytes, System.DateTimeOffset Added, System.DateTimeOffset? LastPlayed = null) -> void
+Distaff.Host.Browser.LibraryGame.Title.get -> string!
+Distaff.Host.Browser.LibraryGame.Title.init -> void
+Distaff.Host.Browser.LibraryGame.Variant.get -> string!
+Distaff.Host.Browser.LibraryGame.Variant.init -> void
+Distaff.Host.Browser.LocalStorageSaveStore
+Distaff.Host.Browser.LocalStorageSaveStore.Delete(string! name) -> bool
+Distaff.Host.Browser.LocalStorageSaveStore.List(string! prefix) -> System.Collections.Generic.IReadOnlyList<string!>!
+Distaff.Host.Browser.LocalStorageSaveStore.LocalStorageSaveStore(Distaff.Host.Browser.IBrowserStorage! storage, string! keyPrefix = "distaff:save:") -> void
+Distaff.Host.Browser.LocalStorageSaveStore.OpenRead(string! name) -> System.IO.Stream?
+Distaff.Host.Browser.LocalStorageSaveStore.OpenWrite(string! name) -> System.IO.Stream!
+Distaff.Host.Browser.MemoryBrowserStorage
+Distaff.Host.Browser.MemoryBrowserStorage.Get(string! key) -> string?
+Distaff.Host.Browser.MemoryBrowserStorage.Keys(string! prefix) -> System.Collections.Generic.IEnumerable<string!>!
+Distaff.Host.Browser.MemoryBrowserStorage.MemoryBrowserStorage() -> void
+Distaff.Host.Browser.MemoryBrowserStorage.Remove(string! key) -> void
+Distaff.Host.Browser.MemoryBrowserStorage.Set(string! key, string! value) -> void
+Distaff.Host.Browser.StorageInfo
+Distaff.Host.Browser.StorageInfo.<Clone>$() -> Distaff.Host.Browser.StorageInfo!
+Distaff.Host.Browser.StorageInfo.Deconstruct(out long Usage, out long Quota, out bool Persisted) -> void
+Distaff.Host.Browser.StorageInfo.Equals(Distaff.Host.Browser.StorageInfo? other) -> bool
+Distaff.Host.Browser.StorageInfo.Persisted.get -> bool
+Distaff.Host.Browser.StorageInfo.Persisted.init -> void
+Distaff.Host.Browser.StorageInfo.Quota.get -> long
+Distaff.Host.Browser.StorageInfo.Quota.init -> void
+Distaff.Host.Browser.StorageInfo.StorageInfo(long Usage, long Quota, bool Persisted) -> void
+Distaff.Host.Browser.StorageInfo.Usage.get -> long
+Distaff.Host.Browser.StorageInfo.Usage.init -> void
+override Distaff.Host.Browser.DistaffPlayer.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Distaff.Host.Browser.KeptFile.Equals(object? obj) -> bool
+override Distaff.Host.Browser.KeptFile.GetHashCode() -> int
+override Distaff.Host.Browser.KeptFile.ToString() -> string!
+override Distaff.Host.Browser.LibraryGame.Equals(object? obj) -> bool
+override Distaff.Host.Browser.LibraryGame.GetHashCode() -> int
+override Distaff.Host.Browser.LibraryGame.ToString() -> string!
+override Distaff.Host.Browser.StorageInfo.Equals(object? obj) -> bool
+override Distaff.Host.Browser.StorageInfo.GetHashCode() -> int
+override Distaff.Host.Browser.StorageInfo.ToString() -> string!
+static Distaff.Host.Browser.BrowserGameLibrary.CreateAsync(System.Uri! baseUri) -> System.Threading.Tasks.Task<Distaff.Host.Browser.BrowserGameLibrary!>!
+static Distaff.Host.Browser.BrowserHost.CreateAsync(string! canvasId, Distaff.Host.Browser.BrowserHostOptions? options = null) -> System.Threading.Tasks.Task<Distaff.Host.Browser.BrowserHost!>!
+static Distaff.Host.Browser.BrowserPage.Confirm(string! text) -> bool
+static Distaff.Host.Browser.BrowserPage.Download(string! name, byte[]! bytes) -> void
+static Distaff.Host.Browser.KeptFile.operator !=(Distaff.Host.Browser.KeptFile? left, Distaff.Host.Browser.KeptFile? right) -> bool
+static Distaff.Host.Browser.KeptFile.operator ==(Distaff.Host.Browser.KeptFile? left, Distaff.Host.Browser.KeptFile? right) -> bool
+static Distaff.Host.Browser.LibraryGame.For(Distaff.Scumm.Hosting.DetectedGame! game, string! folder, int files, long bytes, System.DateTimeOffset now) -> Distaff.Host.Browser.LibraryGame!
+static Distaff.Host.Browser.LibraryGame.operator !=(Distaff.Host.Browser.LibraryGame? left, Distaff.Host.Browser.LibraryGame? right) -> bool
+static Distaff.Host.Browser.LibraryGame.operator ==(Distaff.Host.Browser.LibraryGame? left, Distaff.Host.Browser.LibraryGame? right) -> bool
+static Distaff.Host.Browser.StorageInfo.operator !=(Distaff.Host.Browser.StorageInfo? left, Distaff.Host.Browser.StorageInfo? right) -> bool
+static Distaff.Host.Browser.StorageInfo.operator ==(Distaff.Host.Browser.StorageInfo? left, Distaff.Host.Browser.StorageInfo? right) -> bool
+~override Distaff.Host.Browser.DistaffPlayer.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -44,6 +44,7 @@ loads in the other.
 - **The FM Towns' smooth scrolling**, and ScummVM's semi-smooth option.
 - **One self-contained file** for Windows, Linux and macOS, with nothing to install, or a .NET
   tool from NuGet.
+- **A page in the browser** that plays a release's folder or zip, its files staying in the browser.
 - **A headless mode** that plays from scripted clicks and keys and writes screenshots, sound and
   video, as the tests use it.
 
@@ -75,6 +76,11 @@ Loom came out three times in English, and each release differs in more than its 
   music and voices play from one long CD audio track.
 
 ## Installing
+
+**To play without installing anything**, open [jeffnyman.github.io/distaff](https://jeffnyman.github.io/distaff/)
+in a desktop browser and pick a release's folder or zip. The page is this repository's browser
+host, published with every release; the game's files stay in your browser (see
+[In the browser](#in-the-browser)).
 
 The player is a dotnet tool, and the engine a library, both on nuget.org. The player is installed
 and run from a terminal (PowerShell or Windows Terminal on Windows, Terminal on macOS) with .NET's
@@ -114,13 +120,14 @@ Or download the player for your system, one file with nothing to install, from t
 
 ### The library
 
-The engine, `Distaff.Audio` with it for the CD audio and the MT-32, and `Distaff.Host.Sdl` for
-a window:
+The engine, `Distaff.Audio` with it for the CD audio and the MT-32, and a host: `Distaff.Host.Sdl`
+for a window, or `Distaff.Host.Browser` for a web page:
 
 ```
 dotnet add package Distaff.Scumm
 dotnet add package Distaff.Audio
 dotnet add package Distaff.Host.Sdl
+dotnet add package Distaff.Host.Browser
 ```
 
 ## Game data
@@ -177,6 +184,40 @@ scripts.
 With `DISTAFF_RECORD_VIDEO` naming a folder, the walkthrough tests record each release's whole
 game at Practice into it, as `loom-ega.mp4`, `loom-fmtowns.mp4` and `loom-vga.mp4`: the EGA on
 the AdLib, the others with their CD audio, each about an hour and a quarter.
+
+## In the browser
+
+The page is published at [jeffnyman.github.io/distaff](https://jeffnyman.github.io/distaff/) with
+every release tag (`.github/workflows/pages.yml`, compiled ahead of time). To run it yourself:
+
+```
+dotnet run --project src/Distaff.Web               # a development server with the page
+dotnet publish src/Distaff.Web -c Release -o out   # static files for any web server
+```
+
+- The page asks for a release's folder or its zip; click the picture to give it the keyboard. The
+  keys are the window's. A zip is read in the page, file by file, and the release may sit a folder
+  or two down inside it, as in a folder.
+- The CD releases play their music from the tracks beside the game, FLAC or Ogg Vorbis, as on the
+  desktop. For the EGA, the "EGA sound" choice offers the AdLib, the Roland MT-32, the Creative
+  Music System, the PCjr/Tandy and the PC speaker; the MT-32 asks for its ROM files once (pick
+  them all, or the zip that holds them, and the page finds the pair). The ROMs are kept in the
+  browser, and the choice is remembered.
+- The FM Towns release asks for its proficiency level in ScummVM's dialog, as the window does
+  without `--difficulty`.
+- With "Keep in this browser" on (the default), a picked game is stored and listed under "Your
+  games" for next time.
+- The "Saved games" panel downloads saves (for the desktop player's save folder, or ScummVM's) and
+  imports them from either.
+- `?game=<url of a manifest.json>` loads a game the server hosts instead (`tools/BrowserSmoke`
+  shows the manifest).
+- The engine logs to the browser console, where the host also prints its ticks per second;
+  `distaffAudio` in the console shows whether sound is flowing (`state`, chunks `pushed` and
+  `audible`, `peak`, `underruns`).
+- The page is published ahead of time, which the emulated MT-32 needs: on .NET's interpreter it
+  falls behind and its music breaks up. That needs the `wasm-tools` workload:
+  `dotnet workload install wasm-tools`, then
+  `dotnet publish src/Distaff.Web -c Release -p:WasmAot=true`.
 
 ## Using the library
 
@@ -236,6 +277,11 @@ engine.CdTracks = CdTrackFiles.In(game.Files);
 host.Run(engine);
 ```
 
+`Distaff.Host.Browser` runs it in a Blazor WebAssembly page instead: `DistaffPlayer` is a canvas
+component whose `PlayAsync(game, engine => ...)` starts a release, and `BrowserGameLibrary` reads
+a picked folder or zip into a `MemoryGameContainer` for `Loom.Open`, and keeps games in the
+browser. `Distaff.Web` is the page built on them.
+
 Every public member is documented, and the public API is promised under semantic versioning:
 a change that would break code written against it waits for a new major version. Each library's
 surface is kept in `PublicAPI.Shipped.txt`, what is new since the last release in
@@ -263,8 +309,8 @@ with `linux-x64` or `osx-arm64` for the other systems. Every push builds, tests 
 all three, and packs (`.github/workflows/build.yml`).
 
 `dotnet pack -c Release -o artifacts/packages` packs the NuGet packages: the `Distaff` tool, and
-the libraries `Distaff.Scumm` (the engine) and `Distaff.Audio` (the CD audio decoders and the
-MT-32 emulator). A tag such as `v1.0.0` publishes them to nuget.org
+the libraries `Distaff.Scumm` (the engine), `Distaff.Audio` (the CD audio decoders and the MT-32
+emulator), `Distaff.Host.Sdl` (the window) and `Distaff.Host.Browser` (the web page's host). A tag such as `v1.0.0` publishes them to nuget.org
 (`.github/workflows/publish.yml`), the tag without its "v" their version.
 
 ## How it is checked
@@ -306,9 +352,12 @@ what is left.
 | `src/Distaff.Scumm` | The engine: detection, resources, rooms, scripts, actors, text, the interface, saves and sound. |
 | `src/Distaff.Audio` | CD audio decoders of its own (FLAC and Ogg Vorbis), and the MT-32 emulator, a port of [Munt](https://github.com/munt/munt). |
 | `src/Distaff.Host.Sdl` | SDL3 implementation of the host contract: the window, the input and the audio. |
+| `src/Distaff.Host.Browser` | Browser implementation of the host contract as a Blazor component (`DistaffPlayer`): canvas, Web Audio, local storage, folder and zip reading, and a game library in IndexedDB (`BrowserGameLibrary`). |
 | `src/Distaff.Player` | The `distaff` player: the window and the headless tools. |
+| `src/Distaff.Web` | Blazor WebAssembly page that plays a release's folder or zip you pick, or a game a site hosts. Not packaged. |
 | `tests/Distaff.Scumm.Tests` | Unit tests, and the tests that play the real game data. |
-| `tools` | Generators that port tables from ScummVM's source, and the reference tools built from it. |
+| `tests/Distaff.Host.Browser.Tests` | The parts of the browser host that need no browser. |
+| `tools` | Generators that port tables from ScummVM's source, the reference tools built from it, and the browser smoke test. |
 | `assets` | Images: the title, the screenshots above, the licence's badge, and the packages' icon. |
 
 The host contract (the engine base class, the graphics, input and audio drivers, and a headless

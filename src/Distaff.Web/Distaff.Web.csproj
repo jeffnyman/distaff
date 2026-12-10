@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <Description>Distaff in the browser: a page that plays Loom from a folder or a zip you pick.</Description>
+    <!-- ahead-of-time compilation makes the engine several times faster but needs the
+         wasm-tools workload: dotnet workload install wasm-tools, then publish with -p:WasmAot=true -->
+    <RunAOTCompilation Condition="'$(WasmAot)' == 'true'">true</RunAOTCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Distaff.Audio\Distaff.Audio.csproj" />
+    <ProjectReference Include="..\Distaff.Host.Browser\Distaff.Host.Browser.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

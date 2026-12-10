@@ -1,0 +1,82 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Distaff.Scumm
+@using Distaff.Scumm.Hosting
+@implements IAsyncDisposable
+@inject NavigationManager Navigation
+
+<canvas id="@_canvasId" class="distaff-canvas" tabindex="0" width="320" height="200" @attributes="AdditionalAttributes"></canvas>
+
+@code {
+    private readonly string _canvasId = "distaff-" + Guid.NewGuid().ToString("N");
+    private readonly TaskCompletionSource<BrowserHost> _hostReady = new();
+    private BrowserHost? _host;
+
+    /// <summary>Where the engine logs; the browser console by default.</summary>
+    [Parameter]
+    public ILog? Log { get; set; }
+
+    /// <summary>Master volume, 0 to <see cref="AudioVolume.Unity"/>; full by default.</summary>
+    [Parameter]
+    public int Volume { get; set; } = AudioVolume.Unity;
+
+    /// <summary>Show 320x200 and 640x400 frames at 4:3, as a CRT did.</summary>
+    [Parameter]
+    public bool AspectRatioCorrection { get; set; } = true;
+
+    /// <summary>Raised when the game stops, with the exception that stopped it, if any.</summary>
+    [Parameter]
+    public EventCallback<Exception?> OnStopped { get; set; }
+
+    /// <summary>Attributes for the canvas, such as a class or a style.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>The host behind the canvas, once the component has rendered.</summary>
+    public BrowserHost? Host => _host;
+
+    /// <summary>Whether a game is running on the canvas.</summary>
+    public bool IsPlaying => _host?.Engine is not null;
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _host = await BrowserHost.CreateAsync(_canvasId, new BrowserHostOptions
+        {
+            Log = Log ?? new TextWriterLog(Console.Out),
+            Volume = Volume,
+            AspectRatioCorrection = AspectRatioCorrection,
+            ModuleUrl = new Uri(new Uri(Navigation.BaseUri), Interop.ModulePath).ToString(),
+        });
+        _host.Stopped += error => _ = InvokeAsync(() => OnStopped.InvokeAsync(error));
+        _hostReady.TrySetResult(_host);
+    }
+
+    /// <summary>
+    /// Starts a release on the canvas, once the canvas is attached: its engine is made, set up by
+    /// <paramref name="configure"/> (the sound card, the CD tracks, a save to start from), and run.
+    /// </summary>
+    public async Task PlayAsync(Loom game, Action<ScummEngine>? configure = null)
+    {
+        var host = await _hostReady.Task;
+        var engine = game.CreateEngine(host);
+        configure?.Invoke(engine);
+        host.Run(engine);
+    }
+
+    /// <summary>Stops the game.</summary>
+    public void Stop() => _host?.Stop();
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()
+    {
+        _host?.Dispose();
+        _host = null;
+        return ValueTask.CompletedTask;
+    }
+}

@@ -41,8 +41,14 @@ releases compared and how Distaff is checked are on
 - **The same on Windows, Linux and macOS**, to the byte.
 - **A headless mode** that plays from scripted clicks and keys and writes screenshots, sound and
   video.
+- **A page in the browser** that plays a release's folder or zip, its files staying in the browser.
 
 ## Installing
+
+**To play without installing anything**, open [jeffnyman.github.io/distaff](https://jeffnyman.github.io/distaff/)
+in a desktop browser and pick a release's folder or zip. The page is the repository's browser
+host, published with every release; the game's files stay in your browser (see
+[In the browser](https://github.com/jeffnyman/distaff#in-the-browser)).
 
 The player is a dotnet tool, and the engine a library, both on nuget.org. The player is installed
 and run from a terminal (PowerShell or Windows Terminal on Windows, Terminal on macOS) with .NET's
@@ -78,13 +84,14 @@ Distaff` removes it. `distaff --help` lists the options.
 
 ### The library
 
-The engine, `Distaff.Audio` with it for the CD audio and the MT-32, and `Distaff.Host.Sdl` for
-a window:
+The engine, `Distaff.Audio` with it for the CD audio and the MT-32, and a host: `Distaff.Host.Sdl`
+for a window, or `Distaff.Host.Browser` for a web page:
 
 ```
 dotnet add package Distaff.Scumm
 dotnet add package Distaff.Audio
 dotnet add package Distaff.Host.Sdl
+dotnet add package Distaff.Host.Browser
 ```
 
 ## Game data
@@ -189,6 +196,11 @@ using var engine = game.CreateEngine(host);
 engine.CdTracks = CdTrackFiles.In(game.Files);
 host.Run(engine);
 ```
+
+`Distaff.Host.Browser` runs it in a Blazor WebAssembly page instead: `DistaffPlayer` is a canvas
+component whose `PlayAsync(game, engine => ...)` starts a release, and `BrowserGameLibrary` reads
+a picked folder or zip into a `MemoryGameContainer` for `Loom.Open`, and keeps games in the
+browser.
 
 Every public member is documented, and the public API is promised under semantic versioning: a
 change that would break code written against it waits for a new major version, and each release

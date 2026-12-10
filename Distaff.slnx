@@ -1,11 +1,14 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Distaff.Audio/Distaff.Audio.csproj" />
+    <Project Path="src/Distaff.Host.Browser/Distaff.Host.Browser.csproj" />
     <Project Path="src/Distaff.Host.Sdl/Distaff.Host.Sdl.csproj" />
     <Project Path="src/Distaff.Player/Distaff.Player.csproj" />
     <Project Path="src/Distaff.Scumm/Distaff.Scumm.csproj" />
+    <Project Path="src/Distaff.Web/Distaff.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Distaff.Host.Browser.Tests/Distaff.Host.Browser.Tests.csproj" />
     <Project Path="tests/Distaff.Scumm.Tests/Distaff.Scumm.Tests.csproj" />
   </Folder>
 </Solution>

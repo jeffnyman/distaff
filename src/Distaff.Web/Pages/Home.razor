@@ -1,0 +1,586 @@
+@page "/"
+@using System.Runtime.InteropServices.JavaScript
+@using Distaff.Audio
+@using Distaff.Audio.Mt32
+@using Distaff.Scumm.Sound
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>Distaff</PageTitle>
+
+<header class="bar">
+    <strong>Distaff</strong>
+    <span class="hint">Pick the folder or the zip of a Loom release: the DOS EGA, the DOS VGA CD or the FM Towns. Nothing leaves your browser.</span>
+</header>
+
+<section class="controls">
+    <label class="pick">
+        <input type="file" id="@FolderPickerId" webkitdirectory multiple @onchange="OnGamePicked" />
+        <span>Choose a game folder</span>
+    </label>
+
+    <label class="pick">
+        <input type="file" id="@ZipPickerId" accept=".zip" @onchange="OnGamePicked" />
+        <span>Choose a game zip</span>
+    </label>
+
+    <label class="keep" title="Keep the game's files in this browser, so it can be played again without picking them">
+        <input type="checkbox" @bind="_keep" /> Keep in this browser
+    </label>
+
+    @if (_status is not null)
+    {
+        <span class="status">@_status</span>
+    }
+
+    @if (_game is { } game)
+    {
+        <button type="button" @onclick="PlayAsync" disabled="@(_player?.IsPlaying == true)">@game.Detected.Title <small>@game.Detected.Variant</small></button>
+    }
+
+    @if (_player?.IsPlaying == true)
+    {
+        <button type="button" @onclick="Stop">Stop</button>
+    }
+
+    <label class="sound" title="The sound card the DOS EGA release plays its music on; the VGA CD and the FM Towns play theirs from their CD tracks">
+        EGA sound
+        <select @bind="_sound" @bind:after="RememberSound">
+            <option value="adlib">AdLib</option>
+            <option value="mt32">Roland MT-32</option>
+            <option value="cms">Creative Music System</option>
+            <option value="pcjr">PCjr / Tandy</option>
+            <option value="speaker">PC speaker</option>
+        </select>
+    </label>
+
+    @if (_sound == "mt32")
+    {
+        <span class="soundfont">
+            <span class="hint">@(_mt32RomsFile is { } rf ? $"MT-32 ROMs: {rf.Name}" : "The MT-32 needs the control and PCM ROMs of an MT-32 or CM-32L")</span>
+            <label class="pick small">
+                <input type="file" id="@Mt32RomsPickerId" multiple @onchange="OnMt32RomsPicked" />
+                <span>@(_mt32RomsFile is null ? "Choose the ROM files or their zip" : "Change")</span>
+            </label>
+        </span>
+    }
+</section>
+
+<div class="body">
+    <main class="stage">
+        <DistaffPlayer @ref="_player" Log="_log" OnStopped="OnStopped" />
+    </main>
+
+    <aside class="panels">
+        <details open="@(_kept.Count > 0)">
+            <summary>Your games <span class="hint">@KeptSummary</span></summary>
+            @if (_kept.Count == 0)
+            {
+                <p class="hint">Games picked with "Keep in this browser" on are listed here, ready to play without picking them again.</p>
+            }
+            <ul class="list">
+                @foreach (var kept in _kept)
+                {
+                    <li>
+                        <span class="name">@kept.Title <small>@kept.Variant</small></span>
+                        <span class="hint">@kept.Folder, @Size(kept.Bytes)</span>
+                        <span class="actions">
+                            <button type="button" @onclick="() => PlayKeptAsync(kept)">Play</button>
+                            <button type="button" class="quiet" @onclick="() => RemoveKeptAsync(kept)">Remove</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </details>
+
+        <details>
+            <summary>Saved games <span class="hint">@SavesSummary</span></summary>
+            <p class="hint">
+                Saved games live in this browser. Download them to keep a copy or to play on in Distaff's
+                desktop player (its <code>--saves</code> folder) or in ScummVM; files from either can be imported here.
+            </p>
+            <ul class="list">
+                @foreach (var save in Saves())
+                {
+                    <li>
+                        <span class="name">@save.Name</span>
+                        <span class="hint">@Size(save.Size)</span>
+                        <span class="actions">
+                            <button type="button" @onclick="() => DownloadSave(save.Name)">Download</button>
+                            <button type="button" class="quiet" @onclick="() => DeleteSave(save.Name)">Delete</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+            <label class="pick small">
+                <InputFile OnChange="OnSavesImported" multiple />
+                <span>Import saved games</span>
+            </label>
+        </details>
+    </aside>
+</div>
+
+<footer class="bar">
+    <span class="hint">Click the picture to give it the keyboard. Alt+Enter or F11 for full screen; Ctrl+Alt+A for the aspect ratio; Ctrl+Alt+Up, Down and M for the volume.</span>
+</footer>
+
+@code {
+    private const string FolderPickerId = "distaff-folder";
+    private const string ZipPickerId = "distaff-zip";
+    private const string SoundSettingKey = "distaff:setting:sound";
+    private const string Mt32RomsPickerId = "distaff-mt32roms";
+    private const string Mt32ControlKey = "mt32-control";
+    private const string Mt32PcmKey = "mt32-pcm";
+
+    private readonly ILog _log = new TextWriterLog(Console.Out, LogLevel.Info);
+    private string _sound = "adlib";
+    private bool _keep = true;
+
+    private DistaffPlayer? _player;
+    private BrowserGameLibrary? _library;
+    private Loom? _game;
+    private string? _status;
+    private bool _autoPlay;
+
+    // the control ROM's record carries the module's name; the PCM ROM is kept beside it
+    private KeptFile? _mt32RomsFile;
+    private Mt32RomSet? _mt32Roms;
+
+    private IReadOnlyList<LibraryGame> _kept = [];
+    private LibraryGame? _current;
+    private StorageInfo? _storage;
+
+    private string KeptSummary => _kept.Count == 0 ? string.Empty
+        : $"{_kept.Count} {(_kept.Count == 1 ? "game" : "games")}, {Size(_kept.Sum(k => k.Bytes))}" +
+          (_storage is { Quota: > 0 } s ? $" of {Size(s.Quota)} available" : string.Empty);
+
+    private string SavesSummary => Saves() is { Count: > 0 } saves ? saves.Count.ToString() : string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _library = await BrowserGameLibrary.CreateAsync(new Uri(Navigation.BaseUri));
+        await RefreshKeptAsync();
+        _sound = new JsBrowserStorage().Get(SoundSettingKey) is { Length: > 0 } sound ? sound : _sound;
+        try
+        {
+            _mt32RomsFile = await _library.GetKeptFileAsync(Mt32ControlKey);
+        }
+        catch (JSException ex)
+        {
+            _log.Warning("web", $"The kept MT-32 ROMs are not available: {ex.Message}");
+        }
+
+        // ?game=<url of a manifest> loads a game from the server: the manifest is a JSON object
+        // with the game's name and the names of its files (with paths for files in subfolders),
+        // which sit next to it
+        var query = System.Web.HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query);
+        if (query["game"] is { Length: > 0 } manifestUrl)
+        {
+            await LoadFromManifestAsync(manifestUrl);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_autoPlay && _player is not null && _game is not null)
+        {
+            // a game given on the URL starts by itself; the sound waits for the first click or key
+            _autoPlay = false;
+            await PlayAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnGamePicked(ChangeEventArgs e)
+    {
+        if (_library is null)
+        {
+            return;
+        }
+
+        try
+        {
+            // whichever input changed holds the files; the other is empty
+            var (tree, folder) = await _library.ReadPickedAsync(FolderPickerId, Progress());
+            if (!tree.EnumerateFiles().Any())
+            {
+                _status = "Reading the zip…";
+                StateHasChanged();
+                (tree, folder) = await _library.ReadPickedAsync(ZipPickerId, Progress());
+            }
+
+            int files = tree.EnumerateFiles().Count();
+            long bytes = tree.EnumerateFiles().Sum(tree.GetLength);
+            _current = null;
+            Detect(tree, $"{files} files, {Size(bytes)}");
+
+            if (_keep && _game is { } game)
+            {
+                string found = _status ?? string.Empty;
+                _status = $"Keeping {game} in this browser…";
+                StateHasChanged();
+                var record = LibraryGame.For(game.Detected, folder, files, bytes, DateTimeOffset.Now);
+                await _library.KeepAsync(record);
+                _current = record;
+                if (_kept.Count == 0)
+                {
+                    // the first game kept: ask the browser not to clear it when the disk runs low
+                    await _library.RequestPersistenceAsync();
+                }
+
+                await RefreshKeptAsync();
+                _status = $"{found}, kept in this browser";
+            }
+        }
+        catch (JSException ex)
+        {
+            _status = $"Could not read or keep the game: {ex.Message}";
+            _log.Error("web", ex.ToString());
+        }
+    }
+
+    private async Task PlayKeptAsync(LibraryGame kept)
+    {
+        if (_library is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var tree = await _library.OpenAsync(kept, Progress());
+            _current = kept;
+            Detect(tree, $"{kept.Files} files, {Size(kept.Bytes)}");
+            if (_game is not null)
+            {
+                await PlayAsync();
+            }
+        }
+        catch (JSException ex)
+        {
+            _status = $"Could not read {kept.Title}: {ex.Message}";
+            _log.Error("web", ex.ToString());
+        }
+    }
+
+    private async Task RemoveKeptAsync(LibraryGame kept)
+    {
+        if (_library is null || !BrowserPage.Confirm($"Remove {kept.Title} ({kept.Folder}) from this browser? Its saved games stay."))
+        {
+            return;
+        }
+
+        await _library.DeleteAsync(kept);
+        if (_current?.Id == kept.Id)
+        {
+            _current = null;
+        }
+
+        await RefreshKeptAsync();
+    }
+
+    private async Task RefreshKeptAsync()
+    {
+        if (_library is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _kept = await _library.ListAsync();
+            _storage = await _library.GetStorageInfoAsync();
+        }
+        catch (JSException ex)
+        {
+            // private windows of some browsers have no IndexedDB
+            _kept = [];
+            _log.Warning("web", $"The game library is not available: {ex.Message}");
+        }
+    }
+
+    private async Task LoadFromManifestAsync(string manifestUrl)
+    {
+        try
+        {
+            _status = "Loading…";
+            var manifestUri = new Uri(Http.BaseAddress!, manifestUrl);
+            var manifest = await Http.GetFromJsonAsync<GameManifest>(manifestUri) ?? throw new InvalidDataException("empty manifest");
+            var tree = new MemoryGameContainer(manifest.Name ?? "game");
+            foreach (var name in manifest.Files ?? [])
+            {
+                _status = $"Loading {name}";
+                StateHasChanged();
+                tree.Add(name, await Http.GetByteArrayAsync(new Uri(manifestUri, name)));
+            }
+
+            Detect(tree, $"{manifest.Files?.Count ?? 0} files from {manifestUrl}");
+            _autoPlay = _game is not null;
+        }
+        catch (Exception ex)
+        {
+            _status = $"Could not load {manifestUrl}: {ex.Message}";
+        }
+    }
+
+    /// <summary>Finds the release in the files, at the top or in a folder up to two levels down.</summary>
+    private void Detect(IGameContainer tree, string loaded)
+    {
+        try
+        {
+            _game = Loom.Open(tree);
+            string where = _game.Files is SubfolderGameContainer { Folder.Length: > 0 } sub ? $", game data in {sub.Folder}" : string.Empty;
+            _status = $"{loaded}{where}";
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or NotSupportedException or InvalidDataException)
+        {
+            _game = null;
+            _status = ex is FileNotFoundException ? $"No Loom release found ({loaded})" : $"{ex.Message} ({loaded})";
+        }
+    }
+
+    private async Task PlayAsync()
+    {
+        if (_player is null || _game is not { } game)
+        {
+            return;
+        }
+
+        bool ega = game.Detected.Extra == "EGA";
+        var sound = _sound switch
+        {
+            "mt32" => SoundDevice.Mt32,
+            "cms" => SoundDevice.Cms,
+            "pcjr" => SoundDevice.Pcjr,
+            "speaker" => SoundDevice.Speaker,
+            _ => SoundDevice.AdLib,
+        };
+
+        if (ega && sound == SoundDevice.Mt32 && !await EnsureMt32RomsAsync())
+        {
+            _status = "Choose the MT-32 ROM files, or another sound";
+            return;
+        }
+
+        try
+        {
+            var roms = _mt32Roms;
+            await _player.PlayAsync(game, engine =>
+            {
+                engine.SoundDevice = sound;
+                engine.Mt32 = roms is null ? null : rate => new Mt32Emulator(roms, rate);
+                engine.CdTracks = CdTrackFiles.In(game.Files);
+            });
+            _status = ega ? $"Playing {game} on the {SoundName(sound)}" : $"Playing {game}";
+            await RememberPlayedAsync(game);
+        }
+        catch (Exception ex) when (ex is not JSException)
+        {
+            _status = ex.Message;
+            _log.Error("web", ex.ToString());
+        }
+    }
+
+    private static string SoundName(SoundDevice sound) => sound switch
+    {
+        SoundDevice.Mt32 => "Roland MT-32",
+        SoundDevice.Cms => "Creative Music System",
+        SoundDevice.Pcjr => "PCjr",
+        SoundDevice.Speaker => "PC speaker",
+        _ => "AdLib",
+    };
+
+    /// <summary>Notes when a kept game was played, so the list can put it first.</summary>
+    private async Task RememberPlayedAsync(Loom game)
+    {
+        if (_library is null || _current is null)
+        {
+            return;
+        }
+
+        _current = _current with { LastPlayed = DateTimeOffset.Now };
+        try
+        {
+            await _library.UpdateAsync(_current);
+            await RefreshKeptAsync();
+        }
+        catch (JSException ex)
+        {
+            _log.Warning("web", $"Could not update the game library: {ex.Message}");
+        }
+    }
+
+    private void Stop() => _player?.Stop();
+
+    private void OnStopped(Exception? error)
+    {
+        _status = error is null ? "Stopped" : $"Stopped: {error.Message}";
+    }
+
+    private void RememberSound() => new JsBrowserStorage().Set(SoundSettingKey, _sound);
+
+    // ---- MT-32 ----
+
+    /// <summary>
+    /// Finds the best pair among the picked files (a zip's taken out of it) by their contents,
+    /// whatever they are called, and keeps the two images; ROMs dumped a chip at a time are joined
+    /// first.
+    /// </summary>
+    private async Task OnMt32RomsPicked(ChangeEventArgs e)
+    {
+        if (_library is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var (files, _) = await _library.ReadPickedAsync(Mt32RomsPickerId);
+            var roms = Mt32RomSet.Select(files.EnumerateFiles().Select(name =>
+            {
+                using var stream = files.Open(name);
+                var bytes = new byte[stream.Length];
+                stream.ReadExactly(bytes);
+                return bytes;
+            }));
+            if (roms is null)
+            {
+                _status = "No complete pair of MT-32 or CM-32L control and PCM ROMs among those files";
+                return;
+            }
+
+            _status = "Keeping the MT-32 ROMs in this browser…";
+            StateHasChanged();
+            await _library.KeepBytesAsync(Mt32PcmKey, roms.Pcm.Info.Description, roms.Pcm.Data);
+            await _library.KeepBytesAsync(Mt32ControlKey, roms.Description, roms.Control.Data);
+            _mt32RomsFile = await _library.GetKeptFileAsync(Mt32ControlKey);
+            _mt32Roms = roms;
+            _status = $"MT-32 ROMs ready: {roms.Description}";
+        }
+        catch (JSException ex)
+        {
+            _status = $"Could not keep the MT-32 ROMs: {ex.Message}";
+        }
+    }
+
+    /// <summary>Reads the kept MT-32 ROMs once; false when there are none.</summary>
+    private async Task<bool> EnsureMt32RomsAsync()
+    {
+        if (_mt32Roms is not null)
+        {
+            return true;
+        }
+
+        if (_library is null || _mt32RomsFile is null)
+        {
+            return false;
+        }
+
+        var control = await _library.ReadKeptFileAsync(Mt32ControlKey);
+        var pcm = await _library.ReadKeptFileAsync(Mt32PcmKey);
+        _mt32Roms = control is null || pcm is null ? null : Mt32RomSet.Select([control, pcm]);
+        if (_mt32Roms is null)
+        {
+            _mt32RomsFile = null;
+        }
+
+        return _mt32Roms is not null;
+    }
+
+    // ---- saved games ----
+
+    private ISaveStore? SaveStore => _player?.Host?.Saves;
+
+    private IReadOnlyList<(string Name, long Size)> Saves()
+    {
+        if (SaveStore is not { } saves)
+        {
+            return [];
+        }
+
+        var list = new List<(string, long)>();
+        foreach (var name in saves.List(string.Empty))
+        {
+            using var stream = saves.OpenRead(name);
+            list.Add((name, stream?.Length ?? 0));
+        }
+
+        return list;
+    }
+
+    private void DownloadSave(string name)
+    {
+        using var stream = SaveStore?.OpenRead(name);
+        if (stream is null)
+        {
+            return;
+        }
+
+        var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        BrowserPage.Download(name, memory.ToArray());
+    }
+
+    private void DeleteSave(string name)
+    {
+        if (BrowserPage.Confirm($"Delete the saved game {name}? This cannot be undone."))
+        {
+            SaveStore?.Delete(name);
+        }
+    }
+
+    private async Task OnSavesImported(InputFileChangeEventArgs e)
+    {
+        if (SaveStore is not { } saves)
+        {
+            _status = "Saved games can be imported once the page has loaded";
+            return;
+        }
+
+        int imported = 0;
+        foreach (var file in e.GetMultipleFiles(maximumFileCount: 1000))
+        {
+            if (saves.List(file.Name).Contains(file.Name, StringComparer.OrdinalIgnoreCase)
+                && !BrowserPage.Confirm($"Replace the saved game {file.Name}?"))
+            {
+                continue;
+            }
+
+            await using var input = file.OpenReadStream(maxAllowedSize: 16 * 1024 * 1024);
+            using var output = saves.OpenWrite(file.Name);
+            await input.CopyToAsync(output);
+            imported++;
+        }
+
+        _status = imported == 1 ? "Imported 1 saved game" : $"Imported {imported} saved games";
+    }
+
+    // ---- helpers ----
+
+    private IProgress<string> Progress() => new InlineProgress(message =>
+    {
+        _status = message;
+        StateHasChanged();
+    });
+
+    private static string Size(long bytes) => bytes switch
+    {
+        >= 1L << 30 => $"{bytes / (double)(1L << 30):0.#} GB",
+        >= 1 << 20 => $"{bytes / (double)(1 << 20):0.#} MB",
+        >= 1 << 10 => $"{bytes / 1024.0:0.#} KB",
+        _ => $"{bytes} bytes",
+    };
+
+    /// <summary>Reports at once, on the caller's thread; Progress&lt;T&gt; would post to later.</summary>
+    private sealed class InlineProgress(Action<string> report) : IProgress<string>
+    {
+        public void Report(string value) => report(value);
+    }
+
+    private sealed class GameManifest
+    {
+        public string? Name { get; set; }
+
+        public List<string>? Files { get; set; }
+    }
+}
