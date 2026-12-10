@@ -1,8 +1,8 @@
 using static SDL.SDL3;
 
-namespace Distaff.Player.Sdl;
+namespace Distaff.Host.Sdl;
 
-public sealed class SdlException(string message) : Exception(message)
+internal sealed class SdlException(string message) : Exception(message)
 {
     /// <summary>Throws with SDL's last error text when <paramref name="ok"/> is false.</summary>
     public static void ThrowIfFalse(bool ok, string operation)

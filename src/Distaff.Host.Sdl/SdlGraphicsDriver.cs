@@ -2,7 +2,7 @@ using Distaff.Scumm.Graphics;
 using SDL;
 using static SDL.SDL3;
 
-namespace Distaff.Player.Sdl;
+namespace Distaff.Host.Sdl;
 
 /// <summary>
 /// Presents the engine's frames through an SDL surface of 32-bit colours scaled onto the window

@@ -3,7 +3,7 @@ using Distaff.Scumm.Input;
 using SDL;
 using static SDL.SDL3;
 
-namespace Distaff.Player.Sdl;
+namespace Distaff.Host.Sdl;
 
 /// <summary>
 /// Drains the SDL event queue into engine input events. Key codes are translated to ScummVM style

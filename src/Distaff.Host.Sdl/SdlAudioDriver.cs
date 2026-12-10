@@ -2,7 +2,7 @@ using Distaff.Scumm.Hosting;
 using SDL;
 using static SDL.SDL3;
 
-namespace Distaff.Player.Sdl;
+namespace Distaff.Host.Sdl;
 
 /// <summary>
 /// Push-model audio on top of an SDL3 audio stream. The host loop calls <see cref="Pump"/> every

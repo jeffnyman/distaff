@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Distaff.Audio;
-using Distaff.Player.Sdl;
+using Distaff.Host.Sdl;
 using Distaff.Scumm.Detection;
 using Distaff.Scumm.Hosting;
 using Distaff.Scumm.Storage;

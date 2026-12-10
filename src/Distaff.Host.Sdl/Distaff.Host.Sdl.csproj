@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <!-- every public member is documented: a missing comment fails the build -->
+    <NoWarn>$(NoWarn.Replace('CS1591', ''))</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>SDL3 host for Distaff's Loom engine: window, input and audio.</Description>
+    <!-- a new package: there is no published release to validate it against until 1.1.0 is out -->
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Distaff.Scumm\Distaff.Scumm.csproj" />
+    <PackageReference Include="ppy.SDL3-CS" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

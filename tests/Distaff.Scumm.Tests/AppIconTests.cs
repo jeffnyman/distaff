@@ -1,4 +1,4 @@
-using Distaff.Player;
+using Distaff.Host.Sdl;
 
 namespace Distaff.Scumm.Tests;
 

@@ -1,5 +1,5 @@
 using System.IO.Compression;
-using Distaff.Player;
+using Distaff.Host.Sdl;
 
 // make-icon <distaff.ico> [preview.png]: the player's icon from AppIcon at the sizes Windows asks
 // for, each a PNG in the .ico, and a sheet of them side by side to look at

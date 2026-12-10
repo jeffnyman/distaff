@@ -1,4 +1,4 @@
-namespace Distaff.Player;
+namespace Distaff.Host.Sdl;
 
 /// <summary>
 /// Distaff's own icon, drawn here rather than kept as a picture, so that the window and the

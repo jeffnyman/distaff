@@ -45,6 +45,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Distaff.Scumm\Distaff.Scumm.csproj" />
     <ProjectReference Include="..\Distaff.Audio\Distaff.Audio.csproj" />
-    <PackageReference Include="ppy.SDL3-CS" />
+    <ProjectReference Include="..\Distaff.Host.Sdl\Distaff.Host.Sdl.csproj" />
   </ItemGroup>
 </Project>

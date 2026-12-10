@@ -1953,6 +1953,21 @@ there was no Loom release there. It now looks as Daventry does:
   is refused (`PublicApiTests`); the VGA CD in uploaded files under `Loom/VGA/` opens with its CD
   track; the player plays the FM Towns' CD audio from a release a folder down.
 
+## The SDL host as a library of its own
+
+The SDL window, input and audio were the player's own code; they are now `Distaff.Host.Sdl`, a
+library and a package of its own, as `Daventry.Host.Sdl` and `Gue.Host.Sdl` are, so that the
+player is one host among others and a browser host can stand beside it:
+
+- `SdlHost` and `SdlHostOptions` are its public API, every member documented; `SdlException` is
+  internal, as GUE's is. `AppIcon` moved with the window that shows it, and stays public for
+  `tools/icon`.
+- The player, the tests and `tools/icon` reference it; the `distaff` tool carries it and SDL's
+  native libraries as before, and the single-file publish still runs.
+- A new package, so it has no release to validate against until 1.1.0 is published; after that
+  its `PackageValidationBaselineVersion` is set as the others' are.
+- The README and NUGET.md list it, and show `SdlHost` running the engine.
+
 ## What is left
 
 Everything still open, one item a line, kept up to date as items are done. The sections above

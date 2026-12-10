@@ -5,6 +5,6 @@
     <AssemblyName>make-icon</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Distaff.Player\Distaff.Player.csproj" />
+    <ProjectReference Include="..\..\src\Distaff.Host.Sdl\Distaff.Host.Sdl.csproj" />
   </ItemGroup>
 </Project>

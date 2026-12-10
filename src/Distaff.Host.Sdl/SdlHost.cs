@@ -6,10 +6,12 @@ using Distaff.Scumm.Storage;
 using SDL;
 using static SDL.SDL3;
 
-namespace Distaff.Player.Sdl;
+namespace Distaff.Host.Sdl;
 
+/// <summary>How an <see cref="SdlHost"/> opens its window and its audio.</summary>
 public sealed class SdlHostOptions
 {
+    /// <summary>The window's title, "Distaff" by default.</summary>
     public string Title { get; init; } = "Distaff";
 
     /// <summary>Integer scale factor for the window's initial size; the window can be resized afterwards.</summary>
@@ -24,6 +26,7 @@ public sealed class SdlHostOptions
     /// </summary>
     public bool AspectRatioCorrection { get; init; }
 
+    /// <summary>The audio output's rate in Hz, 44100 by default.</summary>
     public int SampleRate { get; init; } = 44100;
 
     /// <summary>
@@ -34,8 +37,10 @@ public sealed class SdlHostOptions
     /// </summary>
     public int Volume { get; init; } = AudioVolume.Unity;
 
+    /// <summary>Where the host and the engine write what they report; nowhere by default.</summary>
     public ILog Log { get; init; } = NullLog.Instance;
 
+    /// <summary>Where saved games are kept; in memory, for the session only, by default.</summary>
     public ISaveStore Saves { get; init; } = new MemorySaveStore();
 }
 
@@ -50,6 +55,8 @@ public sealed class SdlHost : IHost, IDisposable
     private readonly SdlAudioDriver _audio;
     private bool _disposed;
 
+    /// <summary>Opens the window and the audio output. Throws when SDL cannot.</summary>
+    /// <param name="options">How to open them; the defaults when null.</param>
     public SdlHost(SdlHostOptions? options = null)
     {
         options ??= new SdlHostOptions();
@@ -65,14 +72,19 @@ public sealed class SdlHost : IHost, IDisposable
         _input = new SdlInputDriver(_graphics, _audio);
     }
 
+    /// <inheritdoc />
     public IGraphicsDriver Graphics => _graphics;
 
+    /// <inheritdoc />
     public IInputDriver Input => _input;
 
+    /// <inheritdoc />
     public IAudioDriver Audio => _audio;
 
+    /// <inheritdoc />
     public ISaveStore Saves { get; }
 
+    /// <inheritdoc />
     public ILog Log { get; }
 
     /// <summary>Longest the loop will sleep between ticks, so input stays responsive whatever the engine asks for.</summary>
@@ -131,6 +143,7 @@ public sealed class SdlHost : IHost, IDisposable
         return ticks;
     }
 
+    /// <summary>Closes the window and the audio output, and shuts SDL down.</summary>
     public void Dispose()
     {
         if (_disposed)

@@ -114,11 +114,13 @@ Or download the player for your system, one file with nothing to install, from t
 
 ### The library
 
-The engine, and `Distaff.Audio` with it for the CD audio and the MT-32:
+The engine, `Distaff.Audio` with it for the CD audio and the MT-32, and `Distaff.Host.Sdl` for
+a window:
 
 ```
 dotnet add package Distaff.Scumm
 dotnet add package Distaff.Audio
+dotnet add package Distaff.Host.Sdl
 ```
 
 ## Game data
@@ -189,7 +191,7 @@ using Distaff.Scumm.Graphics;
 var game = Loom.Open(folder);
 Console.WriteLine(game);                       // Loom (VGA)
 
-var world = game.Play(cdTracks: CdTrackFiles.In(folder));
+var world = game.Play(cdTracks: CdTrackFiles.In(game.Files));
 world.Boot();
 for (int i = 0; i < 600; i++)
 {
@@ -220,6 +222,18 @@ foreach (var line in inspector.Script(1)!.Lines)
 {
     Console.WriteLine(line);                   // [0000] Var[60] = move(0)
 }
+```
+
+`Distaff.Host.Sdl`'s `SdlHost` runs the engine in a window, with the keyboard, the mouse and the
+sound, as the player does:
+
+```csharp
+using Distaff.Host.Sdl;
+
+using var host = new SdlHost(new SdlHostOptions { Scale = 3 });
+using var engine = game.CreateEngine(host);
+engine.CdTracks = CdTrackFiles.In(game.Files);
+host.Run(engine);
 ```
 
 Every public member is documented, and the public API is promised under semantic versioning:
@@ -291,7 +305,8 @@ what is left.
 |---|---|
 | `src/Distaff.Scumm` | The engine: detection, resources, rooms, scripts, actors, text, the interface, saves and sound. |
 | `src/Distaff.Audio` | CD audio decoders of its own (FLAC and Ogg Vorbis), and the MT-32 emulator, a port of [Munt](https://github.com/munt/munt). |
-| `src/Distaff.Player` | The `distaff` player: the SDL window and the headless tools. |
+| `src/Distaff.Host.Sdl` | SDL3 implementation of the host contract: the window, the input and the audio. |
+| `src/Distaff.Player` | The `distaff` player: the window and the headless tools. |
 | `tests/Distaff.Scumm.Tests` | Unit tests, and the tests that play the real game data. |
 | `tools` | Generators that port tables from ScummVM's source, and the reference tools built from it. |
 | `assets` | Images: the title, the screenshots above, the licence's badge, and the packages' icon. |

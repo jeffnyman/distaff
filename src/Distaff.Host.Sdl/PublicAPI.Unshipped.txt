@@ -1,0 +1,32 @@
+#nullable enable
+Distaff.Host.Sdl.AppIcon
+Distaff.Host.Sdl.SdlHost
+Distaff.Host.Sdl.SdlHost.Audio.get -> Distaff.Scumm.Hosting.IAudioDriver!
+Distaff.Host.Sdl.SdlHost.Dispose() -> void
+Distaff.Host.Sdl.SdlHost.Graphics.get -> Distaff.Scumm.Graphics.IGraphicsDriver!
+Distaff.Host.Sdl.SdlHost.Input.get -> Distaff.Scumm.Input.IInputDriver!
+Distaff.Host.Sdl.SdlHost.Log.get -> Distaff.Scumm.Hosting.ILog!
+Distaff.Host.Sdl.SdlHost.MaxSleep.get -> System.TimeSpan
+Distaff.Host.Sdl.SdlHost.MaxSleep.set -> void
+Distaff.Host.Sdl.SdlHost.Run(Distaff.Scumm.Hosting.Engine! engine, int? maxTicks = null, System.TimeSpan? duration = null) -> long
+Distaff.Host.Sdl.SdlHost.Saves.get -> Distaff.Scumm.Storage.ISaveStore!
+Distaff.Host.Sdl.SdlHost.SdlHost(Distaff.Host.Sdl.SdlHostOptions? options = null) -> void
+Distaff.Host.Sdl.SdlHostOptions
+Distaff.Host.Sdl.SdlHostOptions.AspectRatioCorrection.get -> bool
+Distaff.Host.Sdl.SdlHostOptions.AspectRatioCorrection.init -> void
+Distaff.Host.Sdl.SdlHostOptions.Fullscreen.get -> bool
+Distaff.Host.Sdl.SdlHostOptions.Fullscreen.init -> void
+Distaff.Host.Sdl.SdlHostOptions.Log.get -> Distaff.Scumm.Hosting.ILog!
+Distaff.Host.Sdl.SdlHostOptions.Log.init -> void
+Distaff.Host.Sdl.SdlHostOptions.SampleRate.get -> int
+Distaff.Host.Sdl.SdlHostOptions.SampleRate.init -> void
+Distaff.Host.Sdl.SdlHostOptions.Saves.get -> Distaff.Scumm.Storage.ISaveStore!
+Distaff.Host.Sdl.SdlHostOptions.Saves.init -> void
+Distaff.Host.Sdl.SdlHostOptions.Scale.get -> int
+Distaff.Host.Sdl.SdlHostOptions.Scale.init -> void
+Distaff.Host.Sdl.SdlHostOptions.SdlHostOptions() -> void
+Distaff.Host.Sdl.SdlHostOptions.Title.get -> string!
+Distaff.Host.Sdl.SdlHostOptions.Title.init -> void
+Distaff.Host.Sdl.SdlHostOptions.Volume.get -> int
+Distaff.Host.Sdl.SdlHostOptions.Volume.init -> void
+static Distaff.Host.Sdl.AppIcon.Render(int size) -> byte[]!

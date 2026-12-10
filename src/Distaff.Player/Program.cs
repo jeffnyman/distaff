@@ -1,6 +1,6 @@
 using Distaff.Audio;
 using Distaff.Audio.Mt32;
-using Distaff.Player.Sdl;
+using Distaff.Host.Sdl;
 using Distaff.Scumm;
 using Distaff.Scumm.Game;
 using Distaff.Scumm.Graphics;

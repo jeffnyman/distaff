@@ -78,11 +78,13 @@ Distaff` removes it. `distaff --help` lists the options.
 
 ### The library
 
-The engine, and `Distaff.Audio` with it for the CD audio and the MT-32:
+The engine, `Distaff.Audio` with it for the CD audio and the MT-32, and `Distaff.Host.Sdl` for
+a window:
 
 ```
 dotnet add package Distaff.Scumm
 dotnet add package Distaff.Audio
+dotnet add package Distaff.Host.Sdl
 ```
 
 ## Game data
@@ -144,7 +146,7 @@ using Distaff.Scumm.Graphics;
 var game = Loom.Open(folder);
 Console.WriteLine(game);                       // Loom (VGA)
 
-var world = game.Play(cdTracks: CdTrackFiles.In(folder));
+var world = game.Play(cdTracks: CdTrackFiles.In(game.Files));
 world.Boot();
 for (int i = 0; i < 600; i++)
 {
@@ -174,6 +176,18 @@ foreach (var line in inspector.Script(1)!.Lines)
 {
     Console.WriteLine(line);                   // [0000] Var[60] = move(0)
 }
+```
+
+`Distaff.Host.Sdl`'s `SdlHost` runs the engine in a window, with the keyboard, the mouse and the
+sound, as the player does:
+
+```csharp
+using Distaff.Host.Sdl;
+
+using var host = new SdlHost(new SdlHostOptions { Scale = 3 });
+using var engine = game.CreateEngine(host);
+engine.CdTracks = CdTrackFiles.In(game.Files);
+host.Run(engine);
 ```
 
 Every public member is documented, and the public API is promised under semantic versioning: a
