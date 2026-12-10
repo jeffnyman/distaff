@@ -2012,6 +2012,11 @@ The tags had no GitHub releases: `publish.yml` only pushed the packages. Now, as
   need a folder, and so does a machine with no display.
 - Checked: the four players publish, trimmed, without a warning, and the Windows one starts; the
   console's paths are as before. The dialog itself is checked by hand, on a desktop.
+- v1.1.0's first run was held back by the Mac: the Intel player's job waited for a hosted Mac
+  until it was cancelled, and the release with it. The macOS players are now built on Linux, where
+  the .NET 10 SDK signs them as Apple silicon requires (checked: a player published off a Mac
+  carries its LC_CODE_SIGNATURE); a release waits on no Mac. They cannot be started on Linux, so
+  a release's Mac players are tried by hand on a Mac.
 
 ## 1.1.0 prepared
 

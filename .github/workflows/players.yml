@@ -22,16 +22,18 @@ permissions:
   contents: read
 
 jobs:
-  # each player is built on its own system: the macOS ones need the ad-hoc signature that only a
-  # Mac applies, and a tar.gz made on Linux or macOS keeps the executable bit
+  # the macOS players are built on Linux: the .NET 10 SDK gives them the ad-hoc signature Apple
+  # silicon requires on any system, and a tar.gz made on Linux keeps the executable bit. GitHub's
+  # hosted Macs are scarce, and a job waiting for one held v1.1.0's first release back until it was
+  # cancelled; built here, a release waits on no Mac. They cannot be started here, so a release's
+  # Mac players are tried by hand on a Mac.
   players:
     strategy:
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64 }
-          - { os: ubuntu-latest, rid: linux-x64 }
-          - { os: macos-latest, rid: osx-arm64 }
-          - { os: macos-latest, rid: osx-x64 }
+          - { os: windows-latest, name: windows, rids: win-x64 }
+          - { os: ubuntu-latest, name: linux, rids: linux-x64 }
+          - { os: ubuntu-latest, name: macos, rids: "osx-arm64 osx-x64" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -45,31 +47,34 @@ jobs:
         run: |
           $version = "${{ inputs.version }}" -replace '^v', ''
           if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "not a version: $version" }
-          dotnet publish src/Distaff.Player -c Release -r ${{ matrix.rid }} -o artifacts/player -p:Version=$version
-          if ($LASTEXITCODE -ne 0) { throw "publishing the ${{ matrix.rid }} player failed" }
-
-          # it starts: its version, without a window (the Intel Mac build cannot run on the Apple
-          # silicon runner)
-          if ("${{ matrix.rid }}" -ne 'osx-x64') {
-            $exe = if ("${{ matrix.rid }}" -like 'win-*') { 'artifacts/player/distaff.exe' } else { 'artifacts/player/distaff' }
-            & $exe --version
-            if ($LASTEXITCODE -ne 0) { throw "the ${{ matrix.rid }} player did not start" }
-          }
-
-          # the executable alone (the libraries' symbol files stay behind) and the licence
-          $name = "distaff-$version-${{ matrix.rid }}"
           New-Item -ItemType Directory -Force artifacts/players | Out-Null
-          Copy-Item LICENSE artifacts/player/LICENSE
-          Push-Location artifacts/player
-          if ("${{ matrix.rid }}" -like 'win-*') {
-            Compress-Archive -Path distaff.exe, LICENSE -DestinationPath "../players/$name.zip"
-          } else {
-            tar -czf "../players/$name.tar.gz" distaff LICENSE
+          foreach ($rid in "${{ matrix.rids }}".Split(' ')) {
+            $out = "artifacts/player-$rid"
+            dotnet publish src/Distaff.Player -c Release -r $rid -o $out -p:Version=$version
+            if ($LASTEXITCODE -ne 0) { throw "publishing the $rid player failed" }
+
+            # it starts: its version, without a window (the macOS players cannot run on Linux)
+            if ($rid -notlike 'osx-*') {
+              $exe = if ($rid -like 'win-*') { "$out/distaff.exe" } else { "$out/distaff" }
+              & $exe --version
+              if ($LASTEXITCODE -ne 0) { throw "the $rid player did not start" }
+            }
+
+            # the executable alone (the libraries' symbol files stay behind) and the licence
+            $name = "distaff-$version-$rid"
+            Copy-Item LICENSE "$out/LICENSE"
+            Push-Location $out
+            if ($rid -like 'win-*') {
+              Compress-Archive -Path distaff.exe, LICENSE -DestinationPath "../players/$name.zip"
+            } else {
+              tar -czf "../players/$name.tar.gz" distaff LICENSE
+            }
+            Pop-Location
           }
-          Pop-Location
+
           Get-ChildItem artifacts/players
 
       - uses: actions/upload-artifact@v7
         with:
-          name: player-${{ matrix.rid }}
+          name: player-${{ matrix.name }}
           path: artifacts/players
