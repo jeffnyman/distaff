@@ -88,7 +88,8 @@ dotnet add package Distaff.Audio
 ## Game data
 
 Distaff ships no game data: point it at a folder holding one of the releases, as it came on its
-disks or CD. The FM Towns' and the VGA CD's audio is read from their CD tracks kept as files beside
+disks or CD. The folder can hold the release itself or have it a folder or two down. The FM
+Towns' and the VGA CD's audio is read from their CD tracks kept as files beside
 the game (`Track1.flac` and on, or `.ogg`), as ScummVM keeps them.
 
 | Release | Index | MD5 | CD audio |

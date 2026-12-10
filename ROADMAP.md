@@ -1935,6 +1935,24 @@ game's own files are, in its `IGameContainer`, as the resources already were:
   (`CdAudioTests`), and the player plays the CD audio of the VGA CD and of the FM Towns, with
   FLAC and with Ogg Vorbis tracks.
 
+## A release in a folder below
+
+`Loom.Open` said it found a release "in a folder, or in a folder up to two levels below it", but
+looked only in the folder itself: the player, given the folder above a release, answered that
+there was no Loom release there. It now looks as Daventry does:
+
+- A folder: the folder itself, then its folders in name order, down to `Loom.SearchDepth` (2)
+  levels below, the first holding a release taken; `Loom.Files` is that folder.
+- A container whose names carry folders (`Loom/VGA/000.LFL`, as a browser's picked folder or a
+  zip gives them): searched the same way, through `SubfolderGameContainer`, Daventry's, which shows
+  one folder of the tree with names relative to it.
+- The CD tracks are found beside the release, as `Loom.Files` is where it was found.
+- The README says so, as Daventry's does. New public API (`SubfolderGameContainer`,
+  `Loom.SearchDepth`), for 1.1.0 with the rest.
+- Checked: a release one and two folders down is found, the first by name of two, and three down
+  is refused (`PublicApiTests`); the VGA CD in uploaded files under `Loom/VGA/` opens with its CD
+  track; the player plays the FM Towns' CD audio from a release a folder down.
+
 ## What is left
 
 Everything still open, one item a line, kept up to date as items are done. The sections above

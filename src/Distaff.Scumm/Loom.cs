@@ -61,12 +61,16 @@ public sealed class Loom
     /// </summary>
     public string Target => _found.PreferredTarget;
 
+    /// <summary>The folder levels below the one given that a release is looked for in.</summary>
+    public const int SearchDepth = 2;
+
     /// <summary>
-    /// Opens the release in a folder, or in a folder up to two levels below it. Throws
-    /// <see cref="DirectoryNotFoundException"/> when there is no such folder,
-    /// <see cref="FileNotFoundException"/> when it holds no Loom release, and
-    /// <see cref="NotSupportedException"/> for a release Distaff does not play (the message says
-    /// which).
+    /// Opens the release in a folder, or, when the folder holds none, in a folder up to
+    /// <see cref="SearchDepth"/> levels below it, the first found in name order (a release unzipped
+    /// into a folder of its own, or a copied CD). Throws <see cref="DirectoryNotFoundException"/>
+    /// when there is no such folder, <see cref="FileNotFoundException"/> when it holds no Loom
+    /// release, and <see cref="NotSupportedException"/> for a release Distaff does not play (the
+    /// message says which).
     /// </summary>
     public static Loom Open(string folder)
     {
@@ -75,21 +79,69 @@ public sealed class Loom
             throw new DirectoryNotFoundException($"There is no folder {folder}.");
         }
 
-        return Open(new DirectoryGameContainer(folder));
+        return Open(FindIn(folder, SearchDepth) ?? (IGameContainer)new DirectoryGameContainer(folder));
     }
 
     /// <summary>
-    /// Opens the release whose files a container holds: a folder's, or files kept in memory.
-    /// Throws as <see cref="Open(string)"/> does, but for the folder.
+    /// Opens the release whose files a container holds: a folder's, or files kept in memory. A
+    /// container whose names carry folders (<c>loom/00.LFL</c>, as a browser's picked folder or a
+    /// zip gives them) is searched as a folder is, and <see cref="Files"/> is then the folder the
+    /// release was found in. Throws as <see cref="Open(string)"/> does, but for the folder.
     /// </summary>
     public static Loom Open(IGameContainer files)
     {
-        var found = ScummDetector.Identify(files)
+        var (container, found) = FindIn(files, string.Empty, SearchDepth)
             ?? throw new FileNotFoundException($"There is no Loom release in {files.Name}.");
 
         // opening the resources refuses a release Distaff does not play
-        ResourceLoader.Open(files);
-        return new Loom(files, found);
+        ResourceLoader.Open(container);
+        return new Loom(container, found);
+    }
+
+    /// <summary>The first folder, from <paramref name="path"/> down, that holds a release.</summary>
+    private static DirectoryGameContainer? FindIn(string path, int depth)
+    {
+        var container = new DirectoryGameContainer(path);
+        if (ScummDetector.Identify(container) is not null)
+        {
+            return container;
+        }
+
+        if (depth > 0)
+        {
+            foreach (string subfolder in Directory.EnumerateDirectories(path).Order(StringComparer.OrdinalIgnoreCase))
+            {
+                if (FindIn(subfolder, depth - 1) is { } found)
+                {
+                    return found;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The release in a container, at its top or in a folder of its tree up to <paramref name="depth"/> levels down.</summary>
+    private static (IGameContainer Container, ScummGame Found)? FindIn(IGameContainer tree, string folder, int depth)
+    {
+        IGameContainer container = folder.Length == 0 ? tree : new SubfolderGameContainer(tree, folder);
+        if (ScummDetector.Identify(container) is { } found)
+        {
+            return (container, found);
+        }
+
+        if (depth > 0)
+        {
+            foreach (string subfolder in SubfolderGameContainer.Subfolders(tree, folder))
+            {
+                if (FindIn(tree, subfolder, depth - 1) is { } below)
+                {
+                    return below;
+                }
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

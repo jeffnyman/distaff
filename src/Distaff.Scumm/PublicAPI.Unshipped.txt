@@ -7,3 +7,13 @@ Distaff.Scumm.Storage.MemoryGameContainer.GetLength(string! fileName) -> long
 Distaff.Scumm.Storage.MemoryGameContainer.MemoryGameContainer(string! name) -> void
 Distaff.Scumm.Storage.MemoryGameContainer.Name.get -> string!
 Distaff.Scumm.Storage.MemoryGameContainer.Open(string! fileName) -> System.IO.Stream!
+Distaff.Scumm.Storage.SubfolderGameContainer
+Distaff.Scumm.Storage.SubfolderGameContainer.EnumerateFiles() -> System.Collections.Generic.IEnumerable<string!>!
+Distaff.Scumm.Storage.SubfolderGameContainer.Exists(string! name) -> bool
+Distaff.Scumm.Storage.SubfolderGameContainer.Folder.get -> string!
+Distaff.Scumm.Storage.SubfolderGameContainer.GetLength(string! name) -> long
+Distaff.Scumm.Storage.SubfolderGameContainer.Name.get -> string!
+Distaff.Scumm.Storage.SubfolderGameContainer.Open(string! name) -> System.IO.Stream!
+Distaff.Scumm.Storage.SubfolderGameContainer.SubfolderGameContainer(Distaff.Scumm.Storage.IGameContainer! inner, string! folder) -> void
+const Distaff.Scumm.Loom.SearchDepth = 2 -> int
+static Distaff.Scumm.Storage.SubfolderGameContainer.Subfolders(Distaff.Scumm.Storage.IGameContainer! tree, string! folder) -> System.Collections.Generic.IReadOnlyList<string!>!

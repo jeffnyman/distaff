@@ -1,5 +1,6 @@
 using Distaff.Scumm.Game;
 using Distaff.Scumm.Inspection;
+using Distaff.Scumm.Storage;
 
 namespace Distaff.Scumm.Tests;
 
@@ -43,6 +44,75 @@ public class PublicApiTests
         {
             Directory.Delete(empty);
         }
+    }
+
+    /// <summary>
+    /// A release one or two folders below the folder given is found, the first in name order, and
+    /// its files are that folder's; three below is too deep.
+    /// </summary>
+    [Fact]
+    public void A_release_in_a_folder_below_is_found()
+    {
+        if (GameFolders.Find(GameFolders.Ega) is not { } ega || GameFolders.Find(GameFolders.Vga) is not { } vga)
+        {
+            return;
+        }
+
+        string top = Directory.CreateTempSubdirectory("distaff-nested").FullName;
+        try
+        {
+            void Copy(string from, string to)
+            {
+                Directory.CreateDirectory(to);
+                foreach (string file in Directory.EnumerateFiles(from, "*.L*"))
+                {
+                    File.Copy(file, Path.Combine(to, Path.GetFileName(file)));
+                }
+            }
+
+            Copy(ega, Path.Combine(top, "b", "Loom (EGA)"));
+            Copy(vga, Path.Combine(top, "a", "Loom (VGA)"));
+            File.WriteAllText(Path.Combine(top, "readme.txt"), "");
+
+            var game = Loom.Open(top);
+            Assert.Equal(("Loom (VGA)", "Loom (VGA)"), (game.Description, game.Files.Name));
+            Assert.Equal("Loom (EGA)", Loom.Open(Path.Combine(top, "b")).Description);
+
+            Directory.CreateDirectory(Path.Combine(top, "deeper"));
+            Directory.Move(Path.Combine(top, "a"), Path.Combine(top, "deeper", "a"));
+            Directory.Delete(Path.Combine(top, "b"), recursive: true);
+            Assert.Throws<FileNotFoundException>(() => Loom.Open(top));
+        }
+        finally
+        {
+            Directory.Delete(top, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// Files whose names carry folders, as a browser's picked folder or a zip gives them, are
+    /// searched as a folder is: the release is found in its folder, and its CD track beside it.
+    /// </summary>
+    [Fact]
+    public void A_release_in_a_folder_of_uploaded_files_is_found()
+    {
+        if (GameFolders.Find(GameFolders.Vga) is not { } vga)
+        {
+            return;
+        }
+
+        var files = new MemoryGameContainer("picked").Add("notes.txt", []);
+        foreach (string file in Directory.EnumerateFiles(vga))
+        {
+            files.Add("Loom/VGA/" + Path.GetFileName(file), File.ReadAllBytes(file));
+        }
+
+        var game = Loom.Open(files);
+        Assert.Equal(("Loom (VGA)", "VGA"), (game.Description, game.Files.Name));
+        Assert.True(game.Files.Exists("000.LFL"));
+        using var track = Distaff.Audio.CdTrackFiles.Open(game.Files, 1);
+        Assert.Equal(144595080L, track?.Frames);
+        Assert.Throws<FileNotFoundException>(() => Loom.Open(new MemoryGameContainer("empty").Add("a/b/c/000.LFL", [])));
     }
 
     /// <summary>

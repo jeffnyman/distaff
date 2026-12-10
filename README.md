@@ -54,8 +54,8 @@ Loom came out three times in English, and each release differs in more than its 
 | | DOS EGA | FM Towns | DOS VGA CD |
 |---|---|---|---|
 | Released | 1990 | 1991 | 1992 |
-| SCUMM version | 3 | 3, in 256 colours | 4 |
-| Screen | 320 x 200, 16 colours | 320 x 240, 256 colours | 320 x 200, 256 colours |
+| SCUMM version | 3 | 3, in 256 colors | 4 |
+| Screen | 320 x 200, 16 colors | 320 x 240, 256 colors | 320 x 200, 256 colors |
 | Words | The original script, as text | The EGA's script, as text | Rewritten and shortened for the voices, spoken, with subtitles |
 | Music | On the sound card | 16 CD audio tracks | On one CD audio track, with the voices |
 | Sound | PC speaker, PCjr/Tandy, Game Blaster or AdLib; the MT-32 with the Roland Upgrade | The Towns' FM and PCM chips | The CD |
@@ -66,7 +66,7 @@ Loom came out three times in English, and each release differs in more than its 
   day. Its copy protection asks for a draft from the Book of Patterns that came in the box;
   Distaff skips it, as ScummVM does, unless `--copy-protection` keeps it. The Roland Upgrade, sold
   apart, added music for the MT-32 to the same release.
-- **The FM Towns release** is the EGA's scripts in 256 colours. Many of its backgrounds are the ones
+- **The FM Towns release** is the EGA's scripts in 256 colors. Many of its backgrounds are the ones
   the VGA CD later used, though not all: the Loom itself, above, is its own. Its screen is 240
   rows tall, with a text layer of its own over the picture; its camera scrolls smoothly; and its
   music plays from the CD.
@@ -124,7 +124,8 @@ dotnet add package Distaff.Audio
 ## Game data
 
 Distaff ships no game data: point it at a folder holding one of the releases, as it came on its
-disks or CD. The FM Towns' and the VGA CD's audio is read from their CD tracks kept as files beside
+disks or CD. The folder can hold the release itself or have it a folder or two down. The FM
+Towns' and the VGA CD's audio is read from their CD tracks kept as files beside
 the game (`Track1.flac` and on, or `.ogg`), as ScummVM keeps them.
 
 | Release | Index | MD5 | CD audio |
