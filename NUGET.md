@@ -56,6 +56,14 @@ own `dotnet` command.
 
 ### The player
 
+The simplest way: download the player for your system from the
+[latest release](https://github.com/jeffnyman/distaff/releases/latest) (Windows, Linux, and macOS for Apple silicon or Intel), unpack it
+and start `distaff`. It needs nothing else installed, and asks for the folder that holds a Loom
+release, remembering it for next time. On macOS the player is not notarised: run
+`xattr -d com.apple.quarantine distaff` once after unpacking. The release notes say more.
+
+Or, with .NET, install it as a .NET tool, which `dotnet tool update` keeps current:
+
 1. Install the .NET 10 SDK, once, from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/10.0)
    (the SDK, not just the runtime: installing a tool needs the SDK). From a terminal instead:
    `winget install Microsoft.DotNet.SDK.10` on Windows, `brew install --cask dotnet-sdk` on macOS
@@ -109,7 +117,8 @@ the game (`Track1.flac` and on, or `.ogg`), as ScummVM keeps them.
 
 ## Running
 
-`distaff <game folder>` plays the release in a window. Its options:
+`distaff <game folder>` plays the release in a window; `distaff` alone asks for the folder in the
+system's folder dialog, opening where the last game was found. Its options:
 
 | Option | What it does |
 |---|---|

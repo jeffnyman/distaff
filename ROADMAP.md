@@ -1994,6 +1994,25 @@ zip each: a player downloads one and picks it in the page.
   The page is therefore published ahead of time, which needs the `wasm-tools` workload.
 - Also: a favicon, Distaff's icon; `Directory.Packages.props` lost the comment NVorbis left.
 
+## Releases on GitHub
+
+The tags had no GitHub releases: `publish.yml` only pushed the packages. Now, as Daventry's:
+
+- The five tags so far have releases, made by hand on 2026-12-10, each with the notes its packages
+  carry and how to install that version; the alphas are marked prereleases.
+- `players.yml`, Daventry's: a standalone player for Windows, Linux and macOS (Apple silicon and
+  Intel), each built on its own system, checked to start (`--version`), and packed with the
+  licence. `publish.yml` calls it and, on a tag, makes the release: the notes, how to play and
+  install, the four players and the packages. A release already made is left alone.
+- The player asks for a game folder when started without one, as a double-clicked program is:
+  `SdlDialogs`, Daventry's, in `Distaff.Host.Sdl` (new public API), the system's folder dialog
+  through SDL. It asks again while the folder holds no Loom release (or one Distaff does not play),
+  remembers the last folder, lets go of the console window Windows gives a double-clicked program,
+  and shows its errors in a dialog. Options for the console (`--run`, `--room`, `--script`) still
+  need a folder, and so does a machine with no display.
+- Checked: the four players publish, trimmed, without a warning, and the Windows one starts; the
+  console's paths are as before. The dialog itself is checked by hand, on a desktop.
+
 ## What is left
 
 Everything still open, one item a line, kept up to date as items are done. The sections above

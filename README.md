@@ -88,6 +88,14 @@ own `dotnet` command.
 
 ### The player
 
+The simplest way: download the player for your system from the
+[latest release](https://github.com/jeffnyman/distaff/releases/latest) (Windows, Linux, and macOS for Apple silicon or Intel), unpack it
+and start `distaff`. It needs nothing else installed, and asks for the folder that holds a Loom
+release, remembering it for next time. On macOS the player is not notarised: run
+`xattr -d com.apple.quarantine distaff` once after unpacking. The release notes say more.
+
+Or, with .NET, install it as a .NET tool, which `dotnet tool update` keeps current:
+
 1. Install the .NET 10 SDK, once, from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/10.0)
    (the SDK, not just the runtime: installing a tool needs the SDK). From a terminal instead:
    `winget install Microsoft.DotNet.SDK.10` on Windows, `brew install --cask dotnet-sdk` on macOS
@@ -114,9 +122,7 @@ does not find it, `dotnet tool install` printed the line to add to `~/.zprofile`
 `dotnet tool update -g Distaff` moves to the latest release, and `dotnet tool uninstall -g
 Distaff` removes it. `distaff --help` lists the options.
 
-Or download the player for your system, one file with nothing to install, from the latest
-[build](https://github.com/jeffnyman/distaff/actions/workflows/build.yml), or build it (see
-[Building](#building)).
+Or build it yourself (see [Building](#building)).
 
 ### The library
 
@@ -145,7 +151,8 @@ the game (`Track1.flac` and on, or `.ogg`), as ScummVM keeps them.
 
 ## Running
 
-`distaff <game folder>` plays the release in a window. Its options:
+`distaff <game folder>` plays the release in a window; `distaff` alone asks for the folder in the
+system's folder dialog, opening where the last game was found. Its options:
 
 | Option | What it does |
 |---|---|
@@ -311,7 +318,9 @@ all three, and packs (`.github/workflows/build.yml`).
 `dotnet pack -c Release -o artifacts/packages` packs the NuGet packages: the `Distaff` tool, and
 the libraries `Distaff.Scumm` (the engine), `Distaff.Audio` (the CD audio decoders and the MT-32
 emulator), `Distaff.Host.Sdl` (the window) and `Distaff.Host.Browser` (the web page's host). A tag such as `v1.0.0` publishes them to nuget.org
-(`.github/workflows/publish.yml`), the tag without its "v" their version.
+(`.github/workflows/publish.yml`), the tag without its "v" their version, and makes the tag's
+GitHub release, with the notes the packages carry and the players for Windows, Linux and macOS
+(Apple silicon and Intel) attached (`.github/workflows/players.yml`, which also runs by hand).
 
 ## How it is checked
 

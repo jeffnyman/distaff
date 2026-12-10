@@ -30,3 +30,9 @@ Distaff.Host.Sdl.SdlHostOptions.Title.init -> void
 Distaff.Host.Sdl.SdlHostOptions.Volume.get -> int
 Distaff.Host.Sdl.SdlHostOptions.Volume.init -> void
 static Distaff.Host.Sdl.AppIcon.Render(int size) -> byte[]!
+Distaff.Host.Sdl.SdlDialogs
+static Distaff.Host.Sdl.SdlDialogs.Ask(string! title, string! message, string! yes, string! no) -> bool
+static Distaff.Host.Sdl.SdlDialogs.Available() -> bool
+static Distaff.Host.Sdl.SdlDialogs.Close() -> void
+static Distaff.Host.Sdl.SdlDialogs.PickFolder(string? startIn = null) -> string?
+static Distaff.Host.Sdl.SdlDialogs.ShowError(string! title, string! message) -> void

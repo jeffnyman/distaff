@@ -14,6 +14,9 @@ namespace Distaff.Player;
 
 internal static class Program
 {
+    /// <summary>Started without a game folder, as a double-clicked program is: errors are shown in a dialog too, as there may be no terminal to read them.</summary>
+    private static bool _picking;
+
     private static int Main(string[] args)
     {
         string? gamePath = null;
@@ -195,26 +198,39 @@ internal static class Program
             }
         }
 
-        if (gamePath is null)
+        // started with no folder, as a double-clicked program is: ask for one, unless the options
+        // are for the console or there is no display to ask on
+        _picking = gamePath is null;
+        if (_picking && (run is not null || script is not null || roomScripts is not null || roomNumber is not null || !SdlDialogs.Available()))
         {
             return Usage();
         }
 
+        if (_picking)
+        {
+            LeaveOwnConsole();
+            AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+                SdlDialogs.ShowError("Distaff", $"Distaff stopped with an error:\n\n{(e.ExceptionObject as Exception)?.Message ?? e.ExceptionObject.ToString()}");
+            gamePath = PickGame();
+            if (gamePath is null)
+            {
+                return 0;
+            }
+        }
+
         if (!Directory.Exists(gamePath))
         {
-            Console.Error.WriteLine($"distaff: no such folder: {gamePath}");
-            return 1;
+            return Fail($"no such folder: {gamePath}", 1);
         }
 
         Loom game;
         try
         {
-            game = Loom.Open(gamePath);
+            game = Loom.Open(gamePath!);
         }
         catch (Exception ex) when (ex is FileNotFoundException or NotSupportedException or InvalidDataException)
         {
-            Console.Error.WriteLine($"distaff: {ex.Message}");
-            return 1;
+            return Fail(ex.Message, 1);
         }
 
         Console.WriteLine($"{game.Description}, SCUMM version {game.Version}");
@@ -232,8 +248,7 @@ internal static class Program
         {
             if (mt32Roms is null || !Directory.Exists(mt32Roms) || Mt32RomSet.FromDirectory(mt32Roms, mt32Model) is not { } roms)
             {
-                Console.Error.WriteLine("distaff: the MT-32 needs its ROMs: --mt32-roms names a folder holding a control and a PCM ROM of an MT-32 or CM-32L");
-                return 2;
+                return Fail("the MT-32 needs its ROMs: --mt32-roms names a folder holding a control and a PCM ROM of an MT-32 or CM-32L", 2);
             }
 
             Console.WriteLine($"MT-32: {roms.Description}, {roms.Pcm.Info.Description}");
@@ -267,8 +282,97 @@ internal static class Program
         }
         catch (Exception ex) when (ex is NotSupportedException or InvalidDataException or FfmpegException)
         {
-            Console.Error.WriteLine($"distaff: {ex.Message}");
-            return 1;
+            return Fail(ex.Message, 1);
+        }
+    }
+
+    /// <summary>Reports an error on the console, and in a dialog when the player was started without a folder; returns the exit code.</summary>
+    private static int Fail(string message, int code)
+    {
+        Console.Error.WriteLine($"distaff: {message}");
+        if (_picking)
+        {
+            SdlDialogs.ShowError("Distaff", message);
+        }
+
+        return code;
+    }
+
+    /// <summary>
+    /// On Windows, a double-clicked console program gets a console window of its own, empty but
+    /// for the log: it is let go, so only the dialog and the game show. Started from a terminal,
+    /// the console is shared with the shell and stays.
+    /// </summary>
+    private static void LeaveOwnConsole()
+    {
+        if (OperatingSystem.IsWindows() && ConsoleProcessCount(new uint[2], 2) == 1)
+        {
+            FreeConsole();
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetConsoleProcessList")]
+    private static extern uint ConsoleProcessCount(uint[] processes, uint count);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern bool FreeConsole();
+
+    /// <summary>
+    /// Asks for a game folder until one holds a Loom release (or has one a folder or two down) or
+    /// the player gives up: the folder, or null. The dialog opens where the last game was found.
+    /// </summary>
+    private static string? PickGame()
+    {
+        string remembered = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Distaff", "last-folder.txt");
+        string? last = null;
+        try
+        {
+            last = File.Exists(remembered) ? File.ReadAllText(remembered).Trim() : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+
+        try
+        {
+            while (SdlDialogs.PickFolder(last) is { } folder)
+            {
+                last = folder;
+                string problem;
+                try
+                {
+                    Loom.Open(folder);
+                    try
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(remembered)!);
+                        File.WriteAllText(remembered, folder);
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                    }
+
+                    return folder;
+                }
+                catch (FileNotFoundException)
+                {
+                    problem = $"No Loom release was found in {folder} or a folder or two below it.";
+                }
+                catch (Exception ex) when (ex is NotSupportedException or InvalidDataException or DirectoryNotFoundException)
+                {
+                    problem = ex.Message;
+                }
+
+                if (!SdlDialogs.Ask("Distaff", problem, "Choose another folder", "Quit"))
+                {
+                    break;
+                }
+            }
+
+            return null;
+        }
+        finally
+        {
+            SdlDialogs.Close();
         }
     }
 
