@@ -1,7 +1,7 @@
 # Distaff roadmap
 
 What is done, what comes next, and where each piece comes from. Source references are to the
-ScummVM checkout at `../_loom/scummvm/engines/scumm`.
+ScummVM checkout at `../_scummvm/engines/scumm`.
 
 ## Design
 

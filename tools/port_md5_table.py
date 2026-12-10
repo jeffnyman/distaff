@@ -2,7 +2,7 @@
 
 Only the Loom rows are kept. Run from the repository root:
 
-    python tools/port_md5_table.py ../_loom/scummvm/engines/scumm/scumm-md5.h > src/Distaff.Scumm/Detection/ScummMd5Table.g.cs
+    python tools/port_md5_table.py ../_scummvm/engines/scumm/scumm-md5.h > src/Distaff.Scumm/Detection/ScummMd5Table.g.cs
 """
 
 import re

@@ -4,7 +4,7 @@ Builds ScummVM's MAME OPL2 emulator (`audio/softsynth/opl/mame.cpp`, compiled in
 ScummVM checkout) against the stand-in headers in `shim/`, to produce the reference samples
 `OplTests` compares `MameOpl` with.
 
-Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_loom\scummvm`),
+Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_scummvm`),
 which writes `out\opl-reference.exe`.
 
 Run: `out\opl-reference.exe <script> <output.raw> [noise seed, hex] [sample rate]` (seed 1 and

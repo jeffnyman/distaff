@@ -7,7 +7,7 @@ checkout), against the stand-in headers in `shim/`, to produce the reference sam
 player's stream itself, at full volume) and the engine (version 3 with old-bundle resources, as
 Loom's EGA release, and the sound resource it is given).
 
-Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_loom\scummvm`),
+Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_scummvm`),
 which writes `out\pcjr-reference.exe`.
 
 Run: `out\pcjr-reference.exe <sound.bin> <number> <output.raw> <frames> [chunk] [speaker]`. The

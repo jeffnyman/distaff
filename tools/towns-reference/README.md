@@ -8,7 +8,7 @@ stand-in headers in `shim/`, to produce the reference samples `TownsSoundTests` 
 at full volume), the engine (version 3, the sounds' resources, `Sound::stopSound` reaching the
 player; the CD is not played) and the common classes the sources use.
 
-Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_loom\scummvm`),
+Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_scummvm`),
 which writes `out\towns-reference.exe`.
 
 Sounds: `python extract_sounds.py <loom-fmtowns folder> sounds` writes each sound resource, its

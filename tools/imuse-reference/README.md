@@ -10,7 +10,7 @@ resources, the game's id), the mixer and `audio/mididrv.h` (its classes as decla
 program maps are copied from `mididrv.cpp` into `mididrv_tables.cpp`). iMuse's SMF and XMIDI
 parsers, which Loom never uses, stop the reference if they are reached (`unused_parsers.cpp`).
 
-Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_loom\scummvm`),
+Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_scummvm`),
 which writes `out\imuse-reference.exe` and `out\rate-reference.exe`.
 
 `out\imuse-reference.exe <sound.bin> <number> <output.txt> <frames>` plays a sound as ScummVM's

@@ -4,7 +4,7 @@ Ports the tables of the version 1 and 2 PC speaker and PCjr music player: the no
 volume hulls and where each starts, the frequency modulation curves, and the two frequency tables.
 Run from the repository root:
 
-    python tools/port_sound_tables.py ../_loom/scummvm/engines/scumm/players/player_v2base.cpp > src/Distaff.Scumm/Sound/SoundTables.g.cs
+    python tools/port_sound_tables.py ../_scummvm/engines/scumm/players/player_v2base.cpp > src/Distaff.Scumm/Sound/SoundTables.g.cs
 """
 
 import re

@@ -8,7 +8,7 @@ through its `Synth` the way ScummVM drives it: the coarse analog filter, 32 kHz,
 harness is built with `rand` replaced by a function returning 0, and the port's test gives it a
 generator returning 0 too.
 
-Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_loom\scummvm`),
+Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_scummvm`),
 which writes `out\mt32-reference.exe`.
 
 Run: `out\mt32-reference.exe <control.rom> <pcm.rom> <script.txt> <output.raw> [chunk]`. The

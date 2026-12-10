@@ -7,7 +7,7 @@ out are skipped, as is the Sega CD block of the v5 table; the v3 table's PC Engi
 taken as false, as it is for every release but the PC Engine's. An opcode a table disables and a
 later one does not restore is left empty. Run from the repository root:
 
-    python tools/port_opcodes.py ../_loom/scummvm/engines/scumm > src/Distaff.Scumm/Scripts/OpcodeTable.g.cs
+    python tools/port_opcodes.py ../_scummvm/engines/scumm > src/Distaff.Scumm/Scripts/OpcodeTable.g.cs
 """
 
 import os

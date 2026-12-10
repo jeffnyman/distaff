@@ -1,10 +1,10 @@
 @echo off
 rem Builds imuse-reference.exe from ScummVM's iMuse, its RO parser and its MIDI parser, and rate-reference.exe from
 rem ScummVM's mixer rate converter, with the shims in this folder.
-rem Usage: build.cmd [path to the ScummVM checkout]  (default F:\Apostle\_loom\scummvm)
+rem Usage: build.cmd [path to the ScummVM checkout]  (default F:\Apostle\_scummvm)
 setlocal
 set SCUMMVM=%~1
-if "%SCUMMVM%"=="" set SCUMMVM=F:\Apostle\_loom\scummvm
+if "%SCUMMVM%"=="" set SCUMMVM=F:\Apostle\_scummvm
 set S=%SCUMMVM%\engines\scumm
 set FLAGS=/nologo /O2 /EHsc /std:c++17 /W3 /wd4244 /wd4267 /wd4996 /wd4103 /wd4305 /D_CRT_SECURE_NO_WARNINGS /I"%~dp0shim" /I"%SCUMMVM%\engines" /I"%SCUMMVM%"
 call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1

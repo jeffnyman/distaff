@@ -9,7 +9,7 @@ in for the system and its mixer (the harness reads the chip's stream itself, at 
 44100 Hz) and the engine (version 3 with old-bundle resources, as Loom's EGA release, and the sound
 resource it is given).
 
-Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_loom\scummvm`),
+Build (MSVC Build Tools 2022): `build.cmd [path to scummvm]` (default `F:\Apostle\_scummvm`),
 which writes `out\cms-reference.exe`.
 
 Run: `out\cms-reference.exe <sound.bin> <number> <output.raw> <frames> [chunk]`. The sound is the

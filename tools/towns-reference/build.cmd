@@ -1,9 +1,9 @@
 @echo off
 rem Builds towns-reference.exe from ScummVM's FM Towns audio and Player_Towns_v1 with the shims in this folder.
-rem Usage: build.cmd [path to the ScummVM checkout]  (default F:\Apostle\_loom\scummvm)
+rem Usage: build.cmd [path to the ScummVM checkout]  (default F:\Apostle\_scummvm)
 setlocal
 set SCUMMVM=%~1
-if "%SCUMMVM%"=="" set SCUMMVM=F:\Apostle\_loom\scummvm
+if "%SCUMMVM%"=="" set SCUMMVM=F:\Apostle\_scummvm
 set FMT=%SCUMMVM%\audio\softsynth\fmtowns_pc98
 call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 if not exist "%~dp0out" mkdir "%~dp0out"
