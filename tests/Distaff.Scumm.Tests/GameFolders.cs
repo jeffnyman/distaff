@@ -13,6 +13,9 @@ internal static class GameFolders
 
     public const string FmTowns = "loom-fmtowns";
 
+    /// <summary>The FM Towns release with its CD tracks in Ogg Vorbis instead of FLAC.</summary>
+    public const string FmTownsOgg = "loom-fmtowns-ogg";
+
     public static string? Find(string folder)
     {
         var fromEnv = Environment.GetEnvironmentVariable("DISTAFF_GAMES");

@@ -289,7 +289,7 @@ what is left.
 | Path | What it is |
 |---|---|
 | `src/Distaff.Scumm` | The engine: detection, resources, rooms, scripts, actors, text, the interface, saves and sound. |
-| `src/Distaff.Audio` | CD audio decoders (FLAC, and Ogg Vorbis on [NVorbis](https://github.com/NVorbis/NVorbis)), and the MT-32 emulator, a port of [Munt](https://github.com/munt/munt). |
+| `src/Distaff.Audio` | CD audio decoders of its own (FLAC and Ogg Vorbis), and the MT-32 emulator, a port of [Munt](https://github.com/munt/munt). |
 | `src/Distaff.Player` | The `distaff` player: the SDL window and the headless tools. |
 | `tests/Distaff.Scumm.Tests` | Unit tests, and the tests that play the real game data. |
 | `tools` | Generators that port tables from ScummVM's source, and the reference tools built from it. |

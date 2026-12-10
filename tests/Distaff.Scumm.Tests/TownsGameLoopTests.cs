@@ -371,7 +371,7 @@ public class TownsGameLoopTests
 
         var heard = new short[4410 * 2];
         world.Sound.Cd.Read(heard);
-        using var track = new FlacTrack(File.OpenRead(Path.Combine(folder, "Track2.flac")));
+        using var track = CdTrackFiles.Open(folder, 2)!;
         var decoded = new float[4410 * 2];
         track.Read(decoded);
         Assert.Equal(decoded.Select(f => (short)((int)MathF.Floor(f * 32767f + 0.5f) * 169 / 256)), heard);

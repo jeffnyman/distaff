@@ -1879,6 +1879,47 @@ the two ROM dumps the MT-32 run uses, a script, and what Windows wrote):
 - Published (2026-11-03), `Distaff.Scumm` listed last this time; the libraries' baseline is
   1.0.2 since.
 
+## The Ogg Vorbis decoder
+
+The FM Towns release's CD tracks in Ogg Vorbis, the copies in circulation (made into
+`Loom (FM Towns, ogg).zip` beside the FLAC one), found four faults in NVorbis 0.10.5:
+
+- A seek to frame 0 of a file not yet read threw (an index out of range), on every Ogg file, the
+  VGA CD's included. The FM Towns overture starts track 2 at frame 0, so the game stopped as it
+  began; the VGA CD never seeks to 0.
+- Seeks near the ends of tracks 1, 6, 9 and 10 threw ("GranulePos mismatch").
+- Read straight through, track 10 lost 1024 frames about 35 seconds in, so its music ran 23 ms
+  early from there; ffmpeg's decoding of the same file keeps time with the FLAC throughout.
+- In a copy re-encoded from the FLAC, one seek in track 15, after another, never returned.
+
+A wrapper caught the first two (a seek NVorbis gave up on started again further back). The others
+are in NVorbis's decoding, so Distaff now decodes Vorbis itself, as it does FLAC, and NVorbis is
+gone:
+
+- `Distaff.Audio.Vorbis`, from the Vorbis I specification: the Ogg pages found once over the whole
+  file, each checksum checked and a page that fails left out with the packets it broke, as libogg
+  does; codebooks (both lookup types, and the single-entry book of the 2015 errata), floor 1,
+  residues 0, 1 and 2, inverse coupling, the inverse MDCT (a DCT-IV by a quarter-size FFT), the
+  windows and the overlap. Floor 0 is refused with a message: no encoder has written it since
+  libvorbis 1.0, and there is nothing here to test it on.
+- `VorbisTrack` as libvorbisfile serves ScummVM: the length from the last page's granule position
+  (`ov_pcm_total`); a first page whose granule position falls short of its samples trims the
+  difference from the start; a seek decodes from the page before and places itself by the first
+  granule position it reaches (`ov_pcm_seek`). Samples are rounded to 16 bits as `ov_read` rounds
+  them (by 32768, to nearest), so the CD player's 32767 gives back `ov_read`'s samples; NVorbis's
+  floats had gone in as they were, a gain one part in 32768 apart.
+- Checked against ffmpeg's decoding of every Ogg file here, whole: the VGA CD's track and the 16
+  FM Towns tracks, the same number of frames each and no 16-bit sample more than one step apart
+  (the RMS difference 0.014 to 0.022 of a step). Seeks to 46 places in each FM Towns track (the
+  copies in circulation and the re-encoded ones) and in the VGA CD's first ten minutes land on the
+  sample a straight read reaches. It decodes about 160 times faster than the music plays.
+- `VorbisTrackTests`: the inverse MDCT against its definition, the spec's own codeword example and
+  a single-entry book; the VGA CD's track (its length, its first 30 seconds, seeks, a damaged page
+  left out); and the FM Towns release in Ogg Vorbis, in a `loom-fmtowns-ogg` folder beside the
+  others, keeping time with the FLAC tracks, track 10 included. The FM Towns tests (104) pass
+  with the Ogg tracks in place of the FLAC ones; the overture's test now opens track 2 in
+  whichever format is there.
+
 ## What is left
 
 Everything still open, one item a line, kept up to date as items are done. The sections above

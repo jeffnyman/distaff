@@ -16,6 +16,5 @@
     <InternalsVisibleTo Include="Distaff.Scumm.Tests" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
     <ProjectReference Include="..\Distaff.Scumm\Distaff.Scumm.csproj" />
-    <PackageReference Include="NVorbis" />
   </ItemGroup>
 </Project>
