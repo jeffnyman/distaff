@@ -2017,6 +2017,8 @@ The tags had no GitHub releases: `publish.yml` only pushed the packages. Now, as
   the .NET 10 SDK signs them as Apple silicon requires (checked: a player published off a Mac
   carries its LC_CODE_SIGNATURE); a release waits on no Mac. They cannot be started on Linux, so
   a release's Mac players are tried by hand on a Mac.
+- Every push's Build runs on Windows and Linux only; macOS is `macos.yml`, by hand from the Actions
+  tab and on release tags, as Daventry's: a hosted Mac held each push's run open, waiting.
 
 ## 1.1.0 prepared
 

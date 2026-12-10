@@ -1,7 +1,7 @@
-# Builds, tests and publishes the player on Windows, Linux and macOS on every push to main and every
-# pull request, so a break on any of them shows up in the commit that caused it. Each run keeps the
-# published player as an artifact, one file for each platform. Publishing to NuGet is publish.yml,
-# on a tag.
+# Builds, tests and publishes the player on Windows and Linux on every push to main and every pull
+# request, so a break on either shows up in the commit that caused it. Each run keeps the published
+# player as an artifact, one file for each platform. macOS is macos.yml, by hand and on release tags
+# (GitHub's hosted Macs can queue for hours). Publishing is publish.yml, on a tag.
 name: Build
 
 on:
@@ -29,8 +29,6 @@ jobs:
             rid: win-x64
           - os: ubuntu-latest
             rid: linux-x64
-          - os: macos-latest
-            rid: osx-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -53,8 +51,7 @@ jobs:
         if: runner.os == 'Windows'
         run: dotnet pack -c Release --no-build -o artifacts/packages
 
-      # the single file a release is (trimmed, so a trimming warning fails it too); on macOS the SDK
-      # signs it, as Apple Silicon requires
+      # the single file a release is (trimmed, so a trimming warning fails it too)
       - name: Publish
         run: dotnet publish src/Distaff.Player -c Release -r ${{ matrix.rid }} -o publish
 
