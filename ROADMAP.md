@@ -2013,6 +2013,20 @@ The tags had no GitHub releases: `publish.yml` only pushed the packages. Now, as
 - Checked: the four players publish, trimmed, without a warning, and the Windows one starts; the
   console's paths are as before. The dialog itself is checked by hand, on a desktop.
 
+## 1.1.0 prepared
+
+- Version 1.1.0: a minor release, as it adds to the public API and removes nothing. The release
+  notes lead with the browser page and the downloadable players, then the two host packages, the
+  Vorbis decoder, the release found a folder or two down and the CD tracks among the game's files.
+- What it rests on: "The Ogg Vorbis decoder", "CD tracks from the game's files", "A release in a
+  folder below", "The SDL host as a library of its own", "The browser" and "Releases on GitHub".
+- Checked before the tag: the whole suite (430 tests, with the MT-32 ROMs); CI on Windows, Linux
+  and macOS; the four players published; the page, ahead of time, playing all three releases from
+  their zips in headless Chrome; the folder dialog by hand. GitHub Pages is set to deploy from the
+  workflow, tags `v*` allowed.
+- After the release: the libraries' `PublicAPI.Unshipped.txt` move into `PublicAPI.Shipped.txt`, and
+  each library, the two new ones too, is validated against 1.1.0.
+
 ## What is left
 
 Everything still open, one item a line, kept up to date as items are done. The sections above
@@ -2066,3 +2080,9 @@ Toward 1.0 (all done; see "1.0.0 prepared"):
 25. (Done: `distaff --version`, as Maniacal's.)
 26. (Done: print slots 2 and 3 as ScummVM has them, and every whole walkthrough checked to leave nothing unhandled; see "Debug messages and message dialogs".)
 27. (Done: the README's "Known limitations" names items 2, 3 and 19; it named 21 until Linux and macOS were played.)
+
+Toward 1.1 (all done; see "1.1.0 prepared"):
+
+28. (Done: Loom in the browser, from a release's folder or zip; see "The browser".)
+29. (Done: the SDL and browser hosts as packages of their own; see "The SDL host as a library of its own" and "The browser".)
+30. (Done: GitHub releases for every tag, the players attached from 1.1.0 on, and the folder dialog for a player started without a folder; see "Releases on GitHub".)

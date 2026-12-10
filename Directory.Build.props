@@ -26,7 +26,7 @@
     <RepositoryUrl>https://github.com/jeffnyman/distaff</RepositoryUrl>
     <PackageProjectUrl>https://github.com/jeffnyman/distaff</PackageProjectUrl>
     <!-- dotnet pack -p:VersionSuffix=alpha.2 for the next prerelease; an empty suffix is a release -->
-    <VersionPrefix>1.0.2</VersionPrefix>
+    <VersionPrefix>1.1.0</VersionPrefix>
     <VersionSuffix></VersionSuffix>
     <!-- nuget.org renders a package's README as Markdown alone, without the HTML the GitHub one
          uses: the packages carry NUGET.md, the same in Markdown, with links that work there -->
@@ -34,7 +34,7 @@
     <!-- the player's own icon, its 128-pixel image, for the packages' listing on nuget.org -->
     <PackageIcon>icon.png</PackageIcon>
     <PackageTags>scumm;loom;lucasfilm;adventure;interpreter;scummvm;retro;games;fm-towns;mt-32</PackageTags>
-    <PackageReleaseNotes>The packages' icon on nuget.org: the player's own, the distaff on its starry tile, as Maniacal's and Daventry's packages carry theirs. Nothing else has changed: the player and the libraries are 1.0.0's, and so is the public API.</PackageReleaseNotes>
+    <PackageReleaseNotes>Loom in the browser, and players to download. A page plays the three releases from a folder or a zip picked in it, the game's files staying in the browser: published at jeffnyman.github.io/distaff, compiled ahead of time so that the emulated MT-32 keeps up, with the EGA's sound card, the MT-32's ROMs (or the zip that holds them), kept games and saved games chosen there. Standalone players for Windows, Linux and macOS (Apple silicon and Intel) are attached to the GitHub release: one file each, no .NET needed; started without a game folder, as a double-clicked program is, the player asks for one in the system's folder dialog and remembers where the last game was. New packages: Distaff.Host.Sdl, the window, input and audio the player used to keep to itself, and Distaff.Host.Browser, the page's host as a Blazor component. Also: Ogg Vorbis is decoded by Distaff's own decoder in place of NVorbis, which crashed the FM Towns' Ogg Vorbis tracks on their first seek, failed on some files and lost time in another; a release a folder or two below the folder given is found, as the code had said and did not do; and CD tracks are found among the game's own files (CdTrackFiles takes an IGameContainer; MemoryGameContainer and SubfolderGameContainer are public). Nothing was removed from the public API.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
