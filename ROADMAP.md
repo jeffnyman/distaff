@@ -1920,6 +1920,21 @@ gone:
   with the Ogg tracks in place of the FLAC ones; the overture's test now opens track 2 in
   whichever format is there.
 
+## CD tracks from the game's files
+
+A browser has no folders, only the files it is given, so the CD tracks are now found where the
+game's own files are, in its `IGameContainer`, as the resources already were:
+
+- `CdTrackFiles.In`, `Find` and `Open` take a game's files (`Loom.Files`) as well as a folder:
+  the same names in the same order, matched without regard to case, among the files at the top of
+  the container. The folder overloads go through the same matching. The player now opens its
+  tracks from the game's files.
+- `MemoryGameContainer` is public, for a host that receives the files as uploads.
+- New public API, so the next release is a minor one (1.1.0).
+- Checked: the VGA CD played from its files in memory sounds as from its folder, sample for sample
+  (`CdAudioTests`), and the player plays the CD audio of the VGA CD and of the FM Towns, with
+  FLAC and with Ogg Vorbis tracks.
+
 ## What is left
 
 Everything still open, one item a line, kept up to date as items are done. The sections above

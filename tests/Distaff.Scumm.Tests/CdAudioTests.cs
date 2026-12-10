@@ -105,6 +105,61 @@ public class CdAudioTests
     }
 
     /// <summary>
+    /// Among a game's files in a container, a track is found by the same names, as the container
+    /// spells it; a file in a folder below does not count, as a folder's own files are looked at.
+    /// </summary>
+    [Fact]
+    public void Track_files_are_found_among_a_games_files()
+    {
+        var files = new MemoryGameContainer("cd")
+            .Add("TRACK_02.OGG", [])
+            .Add("Track02.ogg", [])
+            .Add("track3.wav", [])
+            .Add("sub/track1.ogg", []);
+        Assert.Equal("Track02.ogg", CdTrackFiles.Find(files, 2));
+        Assert.Null(CdTrackFiles.Find(files, 1));
+        Assert.Null(CdTrackFiles.Find(files, 3));
+    }
+
+    /// <summary>
+    /// The VGA CD played from its files in memory, as a browser holds them: its resources and its
+    /// track both come from the container, and the proficiency screen sounds as from the folder.
+    /// </summary>
+    [Fact]
+    public void A_game_in_memory_plays_its_cd_track()
+    {
+        if (GameFolders.Find(GameFolders.Vga) is not { } folder)
+        {
+            return;
+        }
+
+        var files = new MemoryGameContainer("loom-vga");
+        foreach (string path in Directory.EnumerateFiles(folder))
+        {
+            files.Add(Path.GetFileName(path), File.ReadAllBytes(path));
+        }
+
+        short[] Heard(IGameContainer game, Func<int, ICdTrack?> tracks)
+        {
+            var world = new GameWorld(ResourceLoader.Open(game), cdTracks: tracks);
+            world.Boot();
+            for (int i = 0; i < 60 && !world.Sound.Cd.IsPlaying; i++)
+            {
+                world.Step();
+            }
+
+            var heard = new short[GameWorld.DefaultSampleRate * 2];
+            world.Sound.Output.Read(heard);
+            world.Sound.Dispose();
+            return heard;
+        }
+
+        var fromMemory = Heard(files, CdTrackFiles.In(files));
+        Assert.Contains(fromMemory, s => Math.Abs((int)s) > 8000);
+        Assert.Equal(Heard(new DirectoryGameContainer(folder), CdTrackFiles.In(folder)), fromMemory);
+    }
+
+    /// <summary>
     /// The VGA CD's one track: Ogg Vorbis at 44100 Hz in stereo. The proficiency screen's first
     /// line (from frame 22 for 185) plays sample for sample as the track decodes there, and stops
     /// at its end.

@@ -1,1 +1,4 @@
 #nullable enable
+static Distaff.Audio.CdTrackFiles.Find(Distaff.Scumm.Storage.IGameContainer! files, int track) -> string?
+static Distaff.Audio.CdTrackFiles.In(Distaff.Scumm.Storage.IGameContainer! files) -> System.Func<int, Distaff.Scumm.Sound.ICdTrack?>!
+static Distaff.Audio.CdTrackFiles.Open(Distaff.Scumm.Storage.IGameContainer! files, int track) -> Distaff.Scumm.Sound.ICdTrack?

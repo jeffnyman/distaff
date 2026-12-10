@@ -1,1 +1,9 @@
 #nullable enable
+Distaff.Scumm.Storage.MemoryGameContainer
+Distaff.Scumm.Storage.MemoryGameContainer.Add(string! fileName, byte[]! contents) -> Distaff.Scumm.Storage.MemoryGameContainer!
+Distaff.Scumm.Storage.MemoryGameContainer.EnumerateFiles() -> System.Collections.Generic.IEnumerable<string!>!
+Distaff.Scumm.Storage.MemoryGameContainer.Exists(string! fileName) -> bool
+Distaff.Scumm.Storage.MemoryGameContainer.GetLength(string! fileName) -> long
+Distaff.Scumm.Storage.MemoryGameContainer.MemoryGameContainer(string! name) -> void
+Distaff.Scumm.Storage.MemoryGameContainer.Name.get -> string!
+Distaff.Scumm.Storage.MemoryGameContainer.Open(string! fileName) -> System.IO.Stream!

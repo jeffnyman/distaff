@@ -245,7 +245,7 @@ internal static class Program
             if (run is { } runSteps)
             {
                 var store = new FileSaveStore(savesDirectory);
-                return Run(game, runSteps, copyProtection, bootParam, clicks, keys, screenshot, zoom, traceActor, load, saves, store, target, sound, mt32, wav, video, ffmpeg, CdTrackFiles.In(gamePath), smoothScroll, semiSmoothScroll, textSpeed, subtitles, volumes, randomSeed ?? 1);
+                return Run(game, runSteps, copyProtection, bootParam, clicks, keys, screenshot, zoom, traceActor, load, saves, store, target, sound, mt32, wav, video, ffmpeg, CdTrackFiles.In(game.Files), smoothScroll, semiSmoothScroll, textSpeed, subtitles, volumes, randomSeed ?? 1);
             }
 
             if (script is { } scriptNo)
@@ -263,7 +263,7 @@ internal static class Program
                 return WriteRoom(game.Inspect(), roomNo, objects, mask, zoom ?? 1, output ?? $"room-{roomNo:D2}{(mask ? "-mask" : "")}.png");
             }
 
-            return Play(game, copyProtection, bootParam, scale, fullscreen, load is null ? null : File.ReadAllBytes(load), savesDirectory, target, sound, mt32, CdTrackFiles.In(gamePath), playFor, smoothScroll, semiSmoothScroll, textSpeed, subtitles, volumes, randomSeed);
+            return Play(game, copyProtection, bootParam, scale, fullscreen, load is null ? null : File.ReadAllBytes(load), savesDirectory, target, sound, mt32, CdTrackFiles.In(game.Files), playFor, smoothScroll, semiSmoothScroll, textSpeed, subtitles, volumes, randomSeed);
         }
         catch (Exception ex) when (ex is NotSupportedException or InvalidDataException or FfmpegException)
         {
